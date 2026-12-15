@@ -14,6 +14,17 @@ using namespace std;
 #define ID_TEX_BBOX -100		// special texture to draw object bounding box
 #define BBOX_ALPHA 0.25f		// Bounding box transparency
 
+#define LAYER_BACKGROUND 0
+#define LAYER_COLORBOX 10
+#define LAYER_PLATFORM 20
+#define LAYER_BEHIND_PIPE 25
+#define LAYER_PIPE 30
+#define LAYER_BLOCK 40
+#define LAYER_ITEM 50
+#define LAYER_ENEMY 60
+#define LAYER_PLAYER 70
+#define LAYER_EFFECT 80
+
 class CGameObject
 {
 protected:
@@ -30,13 +41,16 @@ protected:
 
 	bool isDeleted; 
 
+	int renderLayer;
+
 public: 
 	void SetPosition(float x, float y) { this->x = x, this->y = y; }
 	void SetSpeed(float vx, float vy) { this->vx = vx, this->vy = vy; }
 	void GetPosition(float &x, float &y) { x = this->x; y = this->y; }
 	void GetSpeed(float &vx, float &vy) { vx = this->vx; vy = this->vy; }
-
+	void SetRenderLayer(int layer) {this->renderLayer=layer;}
 	int GetState() { return this->state; }
+	int GetRenderLayer() const {return this->renderLayer; }
 	virtual void Delete() { isDeleted = true;  }
 	bool IsDeleted() { return isDeleted; }
 

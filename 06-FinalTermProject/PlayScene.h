@@ -16,7 +16,9 @@ protected:
 	LPGAMEOBJECT player;					
 
 	vector<LPGAMEOBJECT> objects;
-
+	float mapWidth = 2816.0f;
+	float mapHeight = 432.0f;
+	float groundCamY = 192.0f;
 	void _ParseSection_SPRITES(string line);
 	void _ParseSection_ANIMATIONS(string line);
 

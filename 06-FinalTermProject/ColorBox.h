@@ -19,8 +19,8 @@ class CColorBox : public CGameObject {
             const int spriteIDs[9]
         );
         virtual void Render() override;
-        virtual void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects=NULL) override;
-        virtual void RenderBoundingBox() override;
+        virtual void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects=NULL) override {}
+        void RenderBoundingBox() override;
         virtual void GetBoundingBox(float& l, float& t, float& r, float& b) override;
         virtual int IsBlocking() override { return 1; }
         virtual int IsDirectionColliable(float nx, float ny) override;  

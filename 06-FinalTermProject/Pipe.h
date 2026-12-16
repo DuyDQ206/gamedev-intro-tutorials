@@ -19,7 +19,7 @@ class CPipe : public CGameObject {
             float cellWidth=16.0f, float cellHeight=16.0f
         );
         virtual void Render() override;
-        virtual void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects=NULL) override;
+        virtual void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects=NULL) override {}
         virtual void GetBoundingBox(float& l,float& t,float& r,float& b) override;
         void RenderBoundingBox();
 };

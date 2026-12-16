@@ -20,7 +20,7 @@ class CColorBox : public CGameObject {
         );
         virtual void Render() override;
         virtual void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects=NULL) override {}
-        void RenderBoundingBox() override;
+        void RenderBoundingBox();
         virtual void GetBoundingBox(float& l, float& t, float& r, float& b) override;
         virtual int IsBlocking() override { return 1; }
         virtual int IsDirectionColliable(float nx, float ny) override;  

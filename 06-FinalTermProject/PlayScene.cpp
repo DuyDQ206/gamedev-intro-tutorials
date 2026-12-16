@@ -1,4 +1,5 @@
 #include <iostream>
+#include <algorithm>
 #include <fstream>
 #include "AssetIDs.h"
 
@@ -9,6 +10,10 @@
 #include "Portal.h"
 #include "Coin.h"
 #include "Platform.h"
+
+#include "BackgroundObject.h"
+#include "ColorBox.h"
+#include "Pipe.h"
 
 #include "SampleKeyEventHandler.h"
 
@@ -130,12 +135,57 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		int sprite_middle = atoi(tokens[7].c_str());
 		int sprite_end = atoi(tokens[8].c_str());
 
+		int is_one_way = (tokens.size() >= 10) ? atoi(tokens[9].c_str()) : 1;
+
 		obj = new CPlatform(
 			x, y,
 			cell_width, cell_height, length,
-			sprite_begin, sprite_middle, sprite_end
+			sprite_begin, sprite_middle, sprite_end,
+			is_one_way
 		);
 
+		break;
+	}
+	case OBJECT_TYPE_BACKGROUND: {
+		if(tokens.size()<4) return;
+		int spriteId = atoi(tokens[3].c_str());
+
+		int aniId = (tokens.size()>=5) ? atoi(tokens[4].c_str()) : -1;
+		int repeatX = (tokens.size()>=6) ? atoi(tokens[5].c_str()) : 1;
+		int repeatY = (tokens.size()>=7) ? atoi(tokens[6].c_str()) : 1;
+		float cellW = (tokens.size()>=8) ? (float)atof(tokens[7].c_str()) : 16.0f;
+		float cellH = (tokens.size()>=9) ? (float)atof(tokens[8].c_str()) : 16.0f;
+		obj = new CBackgroundObject(x,y,spriteId,aniId,repeatX,repeatY,cellW,cellH);
+		break;
+	}
+
+	case OBJECT_TYPE_COLORBOX: {
+		if(tokens.size()<16) return;
+		float cellW = (float)atof(tokens[3].c_str());
+		float cellH = (float)atof(tokens[4].c_str());
+		int wCells = atoi(tokens[5].c_str());
+		int hCells = atoi(tokens[6].c_str());
+
+		int sIds[9];
+		for(int i=0;i<9;i++) {
+			sIds[i] = atoi(tokens[7+i].c_str());
+		}
+		
+		obj = new CColorBox(x,y,cellW,cellH,wCells,hCells,sIds);
+
+		break;
+	}
+
+	case OBJECT_TYPE_PIPE: {
+		if(tokens.size()<8) return;
+		int heightCells = atoi(tokens[3].c_str());
+		int topL = atoi(tokens[4].c_str());
+		int topR = atoi(tokens[5].c_str());
+		int bodyL = atoi(tokens[6].c_str());
+		int bodyR = atoi(tokens[7].c_str());
+		float cellW = (tokens.size()>=9) ? (float)atof(tokens[8].c_str()) : 16.0f;
+		float cellH = (tokens.size()>=10) ? (float)atof(tokens[9].c_str()) : 16.0f;
+		obj = new CPipe(x,y,heightCells,topL,topR,bodyL,bodyR,cellW,cellH);
 		break;
 	}
 
@@ -237,8 +287,10 @@ void CPlayScene::Update(DWORD dt)
 	// TO-DO: This is a "dirty" way, need a more organized way 
 
 	vector<LPGAMEOBJECT> coObjects;
-	for (size_t i = 1; i < objects.size(); i++)
+	for (size_t i = 0; i < objects.size(); i++)
 	{
+		if(objects[i]==player) continue;
+		if(objects[i]->GetRenderLayer()==LAYER_BACKGROUND) continue;
 		coObjects.push_back(objects[i]);
 	}
 
@@ -255,20 +307,29 @@ void CPlayScene::Update(DWORD dt)
 	player->GetPosition(cx, cy);
 
 	CGame *game = CGame::GetInstance();
-	cx -= game->GetBackBufferWidth() / 2;
-	cy -= game->GetBackBufferHeight() / 2;
+	cx -= game->GetBackBufferWidth() / 2.0f;
+	float maxCamX = mapWidth - (float)game->GetBackBufferWidth();
+	if(maxCamX<0.0f) maxCamX = 0.0f;
+	if(cx<0.0f) cx = 0.0f;
+	if(cx>maxCamX) cx = maxCamX;
 
-	if (cx < 0) cx = 0;
+	cy = groundCamY;
 
-	CGame::GetInstance()->SetCamPos(cx, 0.0f /*cy*/);
+	game->SetCamPos(cx, cy);
 
 	PurgeDeletedObjects();
 }
 
 void CPlayScene::Render()
 {
-	for (int i = 0; i < objects.size(); i++)
-		objects[i]->Render();
+	vector<LPGAMEOBJECT> renderList = objects;
+	std::stable_sort(renderList.begin(),renderList.end(),
+	[](const LPGAMEOBJECT& a,const LPGAMEOBJECT& b) {
+		return a->GetRenderLayer() < b->GetRenderLayer();
+	});
+	for(size_t i=0;i<renderList.size();i++) {
+		renderList[i]->Render();
+	}
 }
 
 /*

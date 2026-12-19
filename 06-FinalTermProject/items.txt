@@ -1,0 +1,13 @@
+# Dai ID vat pham: 80000+
+# id	left	top	right	bottom	texture_id
+[SPRITES]
+# Red Mushroom
+80001	300	189	315	204	20
+
+# Green Mushroom
+80002	318	189	333	204	20
+
+# Raccoon tail
+80010	300	208	315	221	20
+
+[ANIMATIONS]

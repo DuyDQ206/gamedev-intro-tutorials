@@ -10,7 +10,7 @@
 #include "Portal.h"
 #include "Coin.h"
 #include "Platform.h"
-
+#include "QuestionBlock.h"
 #include "BackgroundObject.h"
 #include "ColorBox.h"
 #include "Pipe.h"
@@ -188,7 +188,11 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		obj = new CPipe(x,y,heightCells,topL,topR,bodyL,bodyR,cellW,cellH);
 		break;
 	}
-
+	case OBJECT_TYPE_QUESTION_BLOCK: {
+		int itemType = (tokens.size()>=4) ? atoi(tokens[3].c_str()) : QBLOCK_ITEM_COIN;
+		obj = new CQuestionBlock(x,y,itemType);
+		break;
+	}
 	case OBJECT_TYPE_PORTAL:
 	{
 		float r = (float)atof(tokens[3].c_str());
@@ -299,6 +303,11 @@ void CPlayScene::Update(DWORD dt)
 		objects[i]->Update(dt, &coObjects);
 	}
 
+	if(!pendingObjects.empty()) {
+		objects.insert(objects.end(),pendingObjects.begin(),pendingObjects.end());
+		pendingObjects.clear();
+	}
+
 	// skip the rest if scene was already unloaded (Mario::Update might trigger PlayScene::Unload)
 	if (player == NULL) return; 
 
@@ -316,8 +325,12 @@ void CPlayScene::Update(DWORD dt)
 	cy = groundCamY;
 
 	game->SetCamPos(cx,cy);
-
 	PurgeDeletedObjects();
+}
+
+void CPlayScene::AddObject(LPGAMEOBJECT obj) {
+	// push into queue for not change vector objects size while Update loop
+	if(obj!=NULL) pendingObjects.push_back(obj);
 }
 
 void CPlayScene::Render()
@@ -343,6 +356,10 @@ void CPlayScene::Clear()
 		delete (*it);
 	}
 	objects.clear();
+	for(size_t i=0;i<pendingObjects.size();i++) {
+		delete pendingObjects[i];
+	}
+	pendingObjects.clear();
 }
 
 /*
@@ -357,6 +374,10 @@ void CPlayScene::Unload()
 		delete objects[i];
 
 	objects.clear();
+	for(size_t i=0;i<pendingObjects.size();i++) {
+		delete pendingObjects[i];
+	}
+	pendingObjects.clear();
 	player = NULL;
 
 	DebugOut(L"[INFO] Scene %d unloaded! \n", id);

@@ -1,6 +1,9 @@
 [ASSETS]
 mario.txt
 environment.txt
+coin.txt
+blocks.txt
+items.txt
 
 [OBJECTS]
 # MARIO
@@ -14,3 +17,9 @@ environment.txt
 
 # Green Pipe: type=8, top-left pos=(360,376)
 8	360	376	3	62001	62002	62003	62004
+
+# 4 Question block dau world 1-1: type=9,x,y,itemType(0=Coin,1=Mushroom,2=RaccoonTail)
+9	184	360	0
+9	200	360	1
+9	232	312	0
+9	248	312	2

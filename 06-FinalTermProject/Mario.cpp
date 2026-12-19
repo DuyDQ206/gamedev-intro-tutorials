@@ -7,7 +7,9 @@
 #include "Goomba.h"
 #include "Coin.h"
 #include "Portal.h"
-
+#include "QuestionBlock.h"
+#include "Mushroom.h"
+#include "RaccoonTail.h"
 #include "Collision.h"
 
 void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
@@ -53,6 +55,12 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 		OnCollisionWithCoin(e);
 	else if (dynamic_cast<CPortal*>(e->obj))
 		OnCollisionWithPortal(e);
+	else if(dynamic_cast<CQuestionBlock*>(e->obj))
+		OnCollisionWithQuestionBlock(e);
+	else if(dynamic_cast<CMushroom*>(e->obj))
+		OnCollisionWithMushroom(e);
+	else if(dynamic_cast<CRaccoonTail*>(e->obj))
+		OnCollisionWithRaccoonTail(e);
 }
 
 void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
@@ -162,6 +170,30 @@ int CMario::GetAniIdSmall()
 	return aniId;
 }
 
+void CMario::OnCollisionWithQuestionBlock(LPCOLLISIONEVENT e) {
+	CQuestionBlock* qb = dynamic_cast<CQuestionBlock*>(e->obj);
+
+	// in SweptAABB: e->ny>0 means phap tuyen huong xuong(mario jump from beneath and hit his head to block)
+	if(e->ny>0) {
+		if(qb->GetState()==QBLOCK_STATE_IDLE) {
+			if(qb->GetItemType()==QBLOCK_ITEM_COIN) coin++;
+			qb->Trigger();
+		}
+	}
+}
+
+void CMario::OnCollisionWithMushroom(LPCOLLISIONEVENT e) {
+	CMushroom* mushroom = dynamic_cast<CMushroom*>(e->obj);
+	mushroom->Delete();
+	if(mushroom->GetMushroomType()==MUSHROOM_TYPE_RED&&level==MARIO_LEVEL_SMALL) {
+		SetLevel(MARIO_LEVEL_BIG);
+	}
+}
+
+void CMario::OnCollisionWithRaccoonTail(LPCOLLISIONEVENT e) {
+	e->obj->Delete();
+	SetLevel(MARIO_LEVEL_RACCOON);
+}
 
 //
 // Get animdation ID for big Mario
@@ -231,7 +263,7 @@ void CMario::Render()
 
 	if (state == MARIO_STATE_DIE)
 		aniId = ID_ANI_MARIO_DIE;
-	else if (level == MARIO_LEVEL_BIG)
+	else if (level == MARIO_LEVEL_BIG||level==MARIO_LEVEL_RACCOON)
 		aniId = GetAniIdBig();
 	else if (level == MARIO_LEVEL_SMALL)
 		aniId = GetAniIdSmall();
@@ -240,7 +272,7 @@ void CMario::Render()
 
 	//RenderBoundingBox();
 	
-	DebugOutTitle(L"Coins: %d", coin);
+	DebugOutTitle(L"Coins: %d	|	Level: %d", coin,level);
 }
 
 void CMario::SetState(int state)
@@ -325,7 +357,7 @@ void CMario::SetState(int state)
 
 void CMario::GetBoundingBox(float &left, float &top, float &right, float &bottom)
 {
-	if (level==MARIO_LEVEL_BIG)
+	if (level==MARIO_LEVEL_BIG||level==MARIO_LEVEL_RACCOON)
 	{
 		if (isSitting)
 		{

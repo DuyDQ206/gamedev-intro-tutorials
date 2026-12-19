@@ -16,6 +16,7 @@ protected:
 	LPGAMEOBJECT player;					
 
 	vector<LPGAMEOBJECT> objects;
+	vector<LPGAMEOBJECT> pendingObjects;
 	float mapWidth = 2816.0f;
 	float mapHeight = 432.0f;
 	float groundCamY = 192.0f;
@@ -34,7 +35,7 @@ public:
 	virtual void Update(DWORD dt);
 	virtual void Render();
 	virtual void Unload();
-
+	void AddObject(LPGAMEOBJECT pendingObjects);
 	LPGAMEOBJECT GetPlayer() { return player; }
 
 	void Clear();

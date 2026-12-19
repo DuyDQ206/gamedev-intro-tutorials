@@ -315,7 +315,7 @@ void CPlayScene::Update(DWORD dt)
 
 	cy = groundCamY;
 
-	game->SetCamPos(cx, cy);
+	game->SetCamPos(cx,cy);
 
 	PurgeDeletedObjects();
 }

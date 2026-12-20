@@ -81,18 +81,27 @@
 // RACCOON MARIO
 #define ID_ANI_MARIO_RACCOON_IDLE_RIGHT      2000
 #define ID_ANI_MARIO_RACCOON_IDLE_LEFT       2001
+
 #define ID_ANI_MARIO_RACCOON_WALKING_RIGHT   2100
 #define ID_ANI_MARIO_RACCOON_WALKING_LEFT    2101
+
 #define ID_ANI_MARIO_RACCOON_RUNNING_RIGHT   2200
 #define ID_ANI_MARIO_RACCOON_RUNNING_LEFT    2201
+
 #define ID_ANI_MARIO_RACCOON_JUMP_WALK_RIGHT 2300
 #define ID_ANI_MARIO_RACCOON_JUMP_WALK_LEFT  2301
+
 #define ID_ANI_MARIO_RACCOON_JUMP_RUN_RIGHT  2400
 #define ID_ANI_MARIO_RACCOON_JUMP_RUN_LEFT   2401
+
 #define ID_ANI_MARIO_RACCOON_SIT_RIGHT       2500
 #define ID_ANI_MARIO_RACCOON_SIT_LEFT        2501
+
 #define ID_ANI_MARIO_RACCOON_BRACE_RIGHT     2600
 #define ID_ANI_MARIO_RACCOON_BRACE_LEFT      2601
+
+#define ID_ANI_MARIO_RACCOON_FLY_RIGHT 2800
+#define ID_ANI_MARIO_RACCOON_FLY_LEFT 2801
 
 #pragma endregion
 
@@ -118,6 +127,13 @@
 
 #define MARIO_UNTOUCHABLE_TIME 2500
 
+#define RACCOON_PMETER_CHARGE_RATE 0.001f //increase 
+#define RACCOON_PMETER_DECAY_RATE 0.0007f //decrease
+#define RACCOON_FLY_TIME 4000
+#define RACCOON_FLY_SPEED 0.22f
+#define RACCOON_SLOW_FALL_SPEED 0.05f
+#define RACCOON_WAG_DURATION 250 // tail attack time 
+
 class CMario : public CGameObject
 {
 	BOOLEAN isSitting;
@@ -130,6 +146,13 @@ class CMario : public CGameObject
 	ULONGLONG untouchable_start;
 	BOOLEAN isOnPlatform;
 	int coin; 
+	
+	float pMeter;
+	bool isFlying;
+	ULONGLONG flyStartTime;
+	ULONGLONG tailWagEndTime;
+
+	void UpdateRaccoon(DWORD dt);
 
 	void OnCollisionWithGoomba(LPCOLLISIONEVENT e);
 	void OnCollisionWithCoin(LPCOLLISIONEVENT e);
@@ -154,7 +177,16 @@ public:
 		untouchable = 0;
 		untouchable_start = -1;
 		isOnPlatform = false;
-		coin = 0;
+		coin = 0;pMeter = 0.0f;
+		isFlying = false;
+		flyStartTime = 0;
+		tailWagEndTime = 0;
+
+		pMeter = 0.0f;
+		isFlying = false;
+		flyStartTime = 0;
+		tailWagEndTime = 0;
+		
 		renderLayer = LAYER_PLAYER;
 	}
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);

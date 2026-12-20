@@ -18,7 +18,7 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 	vx += ax * dt;
 
 	if (abs(vx) > abs(maxVx)) vx = maxVx;
-
+	UpdateRaccoon(dt);
 	// reset untouchable timer if untouchable time has passed
 	if ( GetTickCount64() - untouchable_start > MARIO_UNTOUCHABLE_TIME) 
 	{
@@ -41,7 +41,11 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 	if (e->ny != 0 && e->obj->IsBlocking())
 	{
 		vy = 0;
-		if (e->ny < 0) isOnPlatform = true;
+		if (e->ny < 0)  {
+			isOnPlatform = true;
+			isFlying = false;
+			tailWagEndTime = 0;
+		}
 	}
 	else 
 	if (e->nx != 0 && e->obj->IsBlocking())
@@ -256,10 +260,41 @@ int CMario::GetAniIdBig()
 	return aniId;
 }
 
+void CMario::UpdateRaccoon(DWORD dt) {
+	if(level!=MARIO_LEVEL_RACCOON) {
+		pMeter = 0.0f;
+		isFlying = false;
+		tailWagEndTime = 0;
+		return;
+	}
+	ULONGLONG now = GetTickCount64();
+
+	// charge P-Meter when mario stand on surface and run with max speed
+	if(isOnPlatform&&abs(vx)>=MARIO_RUNNING_SPEED*0.95f) {
+		pMeter += RACCOON_PMETER_CHARGE_RATE*dt;
+		if(pMeter>1.0f) pMeter = 1.0f;
+	}
+	else if(!isFlying) {
+		// not enough speed(and not depart) -> decrease P-Meter
+		pMeter -= RACCOON_PMETER_DECAY_RATE*dt;
+		if(pMeter<0.0f) pMeter = 0.0f;
+	}
+	if(isFlying&&(now-flyStartTime>RACCOON_FLY_TIME)) {
+		isFlying = false;
+		pMeter = 0.0f;
+	}
+	if(!isFlying&&now<tailWagEndTime&&vy>RACCOON_SLOW_FALL_SPEED) {
+		vy = RACCOON_SLOW_FALL_SPEED;
+	}
+}
+
 int CMario::GetAniIdRaccoon() {
 	int aniId = -1;
 	if(!isOnPlatform) {
-		if(abs(ax)==MARIO_ACCEL_RUN_X) {
+		if(isFlying||GetTickCount64()<tailWagEndTime) {
+			aniId = (nx>=0) ? ID_ANI_MARIO_RACCOON_FLY_RIGHT : ID_ANI_MARIO_RACCOON_FLY_LEFT;
+		}
+		else if(abs(ax)==MARIO_ACCEL_RUN_X) {
 			aniId = (nx>=0) ? ID_ANI_MARIO_RACCOON_JUMP_RUN_RIGHT : ID_ANI_MARIO_JUMP_RUN_LEFT;
 		}
 		else {
@@ -278,9 +313,9 @@ int CMario::GetAniIdRaccoon() {
 		else if(ax==MARIO_ACCEL_WALK_X) aniId = ID_ANI_MARIO_RACCOON_WALKING_RIGHT;
 	}
 	else { // moving left
-		if(ax<0) aniId = ID_ANI_MARIO_RACCOON_BRACE_LEFT;
-		else if(ax==MARIO_ACCEL_RUN_X) aniId = ID_ANI_MARIO_RACCOON_RUNNING_LEFT;
-		else if(ax==MARIO_ACCEL_WALK_X) aniId = ID_ANI_MARIO_RACCOON_WALKING_LEFT;
+		if(ax>0) aniId = ID_ANI_MARIO_RACCOON_BRACE_LEFT;
+		else if(ax==-MARIO_ACCEL_RUN_X) aniId = ID_ANI_MARIO_RACCOON_RUNNING_LEFT;
+		else if(ax==-MARIO_ACCEL_WALK_X) aniId = ID_ANI_MARIO_RACCOON_WALKING_LEFT;
 	}
 	if(aniId==-1) aniId = ID_ANI_MARIO_RACCOON_IDLE_RIGHT;
 	return aniId;
@@ -303,9 +338,7 @@ void CMario::Render()
 	animations->Get(aniId)->Render(x, y);
 
 	//RenderBoundingBox();
-	LPANIMATION ani = animations->Get(aniId);
-	if(ani!=NULL) ani->Render(x,y);
-	DebugOutTitle(L"Coins: %d	|	Level: %d", coin,level);
+	DebugOutTitle(L"Coins: %d	|	Level: %d	|	P: %d%%", coin, level, (int)(pMeter*100));
 }
 
 void CMario::SetState(int state)
@@ -347,11 +380,27 @@ void CMario::SetState(int state)
 				vy = -MARIO_JUMP_RUN_SPEED_Y;
 			else
 				vy = -MARIO_JUMP_SPEED_Y;
+
+			if(level==MARIO_LEVEL_RACCOON&&pMeter>=1.0f) {
+				isFlying = true;
+				flyStartTime = GetTickCount64();
+				tailWagEndTime = flyStartTime + RACCOON_WAG_DURATION;
+			}
+		}
+		else if(level==MARIO_LEVEL_RACCOON) {
+			if(isFlying) {
+				vy = -RACCOON_FLY_SPEED;
+				tailWagEndTime = GetTickCount64() + RACCOON_WAG_DURATION;
+			}
+			else if(vy>0) {
+				vy = RACCOON_SLOW_FALL_SPEED;
+				tailWagEndTime = GetTickCount64() + RACCOON_WAG_DURATION;
+			}
 		}
 		break;
 
 	case MARIO_STATE_RELEASE_JUMP:
-		if (vy < 0) vy += MARIO_JUMP_SPEED_Y / 2;
+		if (!isFlying&&vy < 0) vy += MARIO_JUMP_SPEED_Y / 2;
 		break;
 
 	case MARIO_STATE_SIT:

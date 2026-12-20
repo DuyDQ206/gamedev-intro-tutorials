@@ -322,8 +322,9 @@ void CPlayScene::Update(DWORD dt)
 	if(cx<0.0f) cx = 0.0f;
 	if(cx>maxCamX) cx = maxCamX;
 
-	cy = groundCamY;
-
+	cy -= game->GetBackBufferHeight()/2.0f;
+	if(cy>groundCamY) cy = groundCamY;
+	if(cy<0.0f) cy = 0.0f;
 	game->SetCamPos(cx,cy);
 	PurgeDeletedObjects();
 }

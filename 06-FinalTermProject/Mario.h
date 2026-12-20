@@ -32,7 +32,7 @@
 
 #define MARIO_STATE_SIT				600
 #define MARIO_STATE_SIT_RELEASE		601
-
+#define MARIO_STATE_TAIL_WHIP 700
 
 #pragma region ANIMATION_ID
 
@@ -103,6 +103,9 @@
 #define ID_ANI_MARIO_RACCOON_FLY_RIGHT 2800
 #define ID_ANI_MARIO_RACCOON_FLY_LEFT 2801
 
+#define ID_ANI_MARIO_RACCOON_WHIP_RIGHT 2700
+#define ID_ANI_MARIO_RACCOON_WHIP_LEFT 2701
+
 #pragma endregion
 
 #define GROUND_Y 160.0f
@@ -134,6 +137,10 @@
 #define RACCOON_SLOW_FALL_SPEED 0.05f
 #define RACCOON_WAG_DURATION 250 // tail attack time 
 
+#define RACCOON_WHIP_DURATION 240
+
+class CTailHitBox;
+
 class CMario : public CGameObject
 {
 	BOOLEAN isSitting;
@@ -152,6 +159,10 @@ class CMario : public CGameObject
 	ULONGLONG flyStartTime;
 	ULONGLONG tailWagEndTime;
 
+	bool isTailWhipping;
+	ULONGLONG tailWhipEndTime;
+	CTailHitBox* tailHitBox;
+	
 	void UpdateRaccoon(DWORD dt);
 
 	void OnCollisionWithGoomba(LPCOLLISIONEVENT e);
@@ -177,16 +188,17 @@ public:
 		untouchable = 0;
 		untouchable_start = -1;
 		isOnPlatform = false;
-		coin = 0;pMeter = 0.0f;
-		isFlying = false;
-		flyStartTime = 0;
-		tailWagEndTime = 0;
+		coin = 0;
 
 		pMeter = 0.0f;
 		isFlying = false;
 		flyStartTime = 0;
 		tailWagEndTime = 0;
 		
+		isTailWhipping = false;
+		tailWhipEndTime = 0;
+		tailHitBox = NULL;
+
 		renderLayer = LAYER_PLAYER;
 	}
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
@@ -205,6 +217,6 @@ public:
 
 	void SetLevel(int l);
 	void StartUntouchable() { untouchable = 1; untouchable_start = GetTickCount64(); }
-
+	void AddCoin(int amount=1) {coin+=amount;}
 	void GetBoundingBox(float& left, float& top, float& right, float& bottom);
 };

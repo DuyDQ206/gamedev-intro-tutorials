@@ -11,6 +11,7 @@
 #include "Mushroom.h"
 #include "RaccoonTail.h"
 #include "Collision.h"
+#include "TailHitBox.h"
 
 void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 {
@@ -27,6 +28,17 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 	}
 
 	CCollision::GetInstance()->Process(this, dt, coObjects);
+	if(isTailWhipping) {
+		ULONGLONG now = GetTickCount64();
+		if(now>=tailWhipEndTime) {
+			isTailWhipping = false;
+		}
+		else {
+			if(tailHitBox==NULL) tailHitBox = new CTailHitBox(this);
+			tailHitBox->SetPosition(x+nx*12.0f,y+4.0f);
+			tailHitBox->Update(dt,coObjects);
+		}
+	}
 }
 
 void CMario::OnNoCollision(DWORD dt)
@@ -265,8 +277,10 @@ void CMario::UpdateRaccoon(DWORD dt) {
 		pMeter = 0.0f;
 		isFlying = false;
 		tailWagEndTime = 0;
+		isTailWhipping = false;
 		return;
 	}
+	
 	ULONGLONG now = GetTickCount64();
 
 	// charge P-Meter when mario stand on surface and run with max speed
@@ -290,15 +304,16 @@ void CMario::UpdateRaccoon(DWORD dt) {
 
 int CMario::GetAniIdRaccoon() {
 	int aniId = -1;
+	if (isTailWhipping) return (nx >= 0) ? ID_ANI_MARIO_RACCOON_WHIP_RIGHT : ID_ANI_MARIO_RACCOON_WHIP_LEFT;
 	if(!isOnPlatform) {
 		if(isFlying||GetTickCount64()<tailWagEndTime) {
 			aniId = (nx>=0) ? ID_ANI_MARIO_RACCOON_FLY_RIGHT : ID_ANI_MARIO_RACCOON_FLY_LEFT;
 		}
 		else if(abs(ax)==MARIO_ACCEL_RUN_X) {
-			aniId = (nx>=0) ? ID_ANI_MARIO_RACCOON_JUMP_RUN_RIGHT : ID_ANI_MARIO_JUMP_RUN_LEFT;
+			aniId = (nx>=0) ? ID_ANI_MARIO_RACCOON_JUMP_RUN_RIGHT : ID_ANI_MARIO_RACCOON_JUMP_RUN_LEFT;
 		}
 		else {
-			aniId = (nx>=0) ? ID_ANI_MARIO_RACCOON_JUMP_WALK_RIGHT : ID_ANI_MARIO_JUMP_WALK_LEFT;
+			aniId = (nx>=0) ? ID_ANI_MARIO_RACCOON_JUMP_WALK_RIGHT : ID_ANI_MARIO_RACCOON_JUMP_WALK_LEFT;
 		}
 	}
 	else if(isSitting) {
@@ -336,7 +351,7 @@ void CMario::Render()
 		aniId = GetAniIdSmall();
 
 	animations->Get(aniId)->Render(x, y);
-
+	if (isTailWhipping && tailHitBox != NULL) tailHitBox->Render();
 	//RenderBoundingBox();
 	DebugOutTitle(L"Coins: %d	|	Level: %d	|	P: %d%%", coin, level, (int)(pMeter*100));
 }
@@ -348,6 +363,12 @@ void CMario::SetState(int state)
 
 	switch (state)
 	{
+	case MARIO_STATE_TAIL_WHIP:
+		if(level==MARIO_LEVEL_RACCOON&&!isSitting&&!isTailWhipping) {
+			isTailWhipping = true;
+			tailWhipEndTime = GetTickCount64() + RACCOON_WHIP_DURATION;
+		}
+		break;
 	case MARIO_STATE_RUNNING_RIGHT:
 		if (isSitting) break;
 		maxVx = MARIO_RUNNING_SPEED;

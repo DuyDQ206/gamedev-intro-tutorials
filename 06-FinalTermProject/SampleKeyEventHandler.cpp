@@ -29,7 +29,10 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 		mario->SetState(MARIO_STATE_DIE);
 		break;
 	case DIK_3:
-		mario->SetState(MARIO_LEVEL_RACCOON);
+		mario->SetLevel(MARIO_LEVEL_RACCOON);
+		break;
+	case DIK_A:
+		mario->SetState(MARIO_STATE_TAIL_WHIP);
 		break;
 	case DIK_R: // reset
 		//Reload();

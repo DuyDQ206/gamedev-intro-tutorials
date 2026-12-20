@@ -256,6 +256,36 @@ int CMario::GetAniIdBig()
 	return aniId;
 }
 
+int CMario::GetAniIdRaccoon() {
+	int aniId = -1;
+	if(!isOnPlatform) {
+		if(abs(ax)==MARIO_ACCEL_RUN_X) {
+			aniId = (nx>=0) ? ID_ANI_MARIO_RACCOON_JUMP_RUN_RIGHT : ID_ANI_MARIO_JUMP_RUN_LEFT;
+		}
+		else {
+			aniId = (nx>=0) ? ID_ANI_MARIO_RACCOON_JUMP_WALK_RIGHT : ID_ANI_MARIO_JUMP_WALK_LEFT;
+		}
+	}
+	else if(isSitting) {
+		aniId = (nx>0) ? ID_ANI_MARIO_RACCOON_SIT_RIGHT : ID_ANI_MARIO_RACCOON_SIT_LEFT;
+	}
+	else if(vx==0) {
+		aniId = (nx>0) ? ID_ANI_MARIO_RACCOON_IDLE_RIGHT : ID_ANI_MARIO_RACCOON_IDLE_LEFT;
+	}
+	else if(vx>0) {
+		if(ax<0) aniId = ID_ANI_MARIO_RACCOON_BRACE_RIGHT;
+		else if(ax==MARIO_ACCEL_RUN_X) aniId = ID_ANI_MARIO_RACCOON_RUNNING_RIGHT;
+		else if(ax==MARIO_ACCEL_WALK_X) aniId = ID_ANI_MARIO_RACCOON_WALKING_RIGHT;
+	}
+	else { // moving left
+		if(ax<0) aniId = ID_ANI_MARIO_RACCOON_BRACE_LEFT;
+		else if(ax==MARIO_ACCEL_RUN_X) aniId = ID_ANI_MARIO_RACCOON_RUNNING_LEFT;
+		else if(ax==MARIO_ACCEL_WALK_X) aniId = ID_ANI_MARIO_RACCOON_WALKING_LEFT;
+	}
+	if(aniId==-1) aniId = ID_ANI_MARIO_RACCOON_IDLE_RIGHT;
+	return aniId;
+}
+
 void CMario::Render()
 {
 	CAnimations* animations = CAnimations::GetInstance();
@@ -263,15 +293,18 @@ void CMario::Render()
 
 	if (state == MARIO_STATE_DIE)
 		aniId = ID_ANI_MARIO_DIE;
-	else if (level == MARIO_LEVEL_BIG||level==MARIO_LEVEL_RACCOON)
+	else if (level == MARIO_LEVEL_BIG)
 		aniId = GetAniIdBig();
+	else if(level==MARIO_LEVEL_RACCOON)
+		aniId = GetAniIdRaccoon();
 	else if (level == MARIO_LEVEL_SMALL)
 		aniId = GetAniIdSmall();
 
 	animations->Get(aniId)->Render(x, y);
 
 	//RenderBoundingBox();
-	
+	LPANIMATION ani = animations->Get(aniId);
+	if(ani!=NULL) ani->Render(x,y);
 	DebugOutTitle(L"Coins: %d	|	Level: %d", coin,level);
 }
 

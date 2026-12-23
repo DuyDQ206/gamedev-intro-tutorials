@@ -4,6 +4,7 @@ environment.txt
 coin.txt
 blocks.txt
 items.txt
+goomba.txt
 
 [OBJECTS]
 # MARIO
@@ -29,3 +30,7 @@ items.txt
 10	136	360
 10	296	360
 10	312	360
+
+# Test Goomba: type=2, x, y (con 1 test ngay, con 2 test Active Region khi camera toi gan)
+2	210	400
+2	450	400

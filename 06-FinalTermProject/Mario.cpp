@@ -12,6 +12,7 @@
 #include "RaccoonTail.h"
 #include "Collision.h"
 #include "TailHitBox.h"
+#include "GoldBrick.h"
 
 void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 {
@@ -77,6 +78,8 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 		OnCollisionWithMushroom(e);
 	else if(dynamic_cast<CRaccoonTail*>(e->obj))
 		OnCollisionWithRaccoonTail(e);
+	else if(dynamic_cast<CGoldBrick*>(e->obj))
+		OnCollisionWithGoldBrick(e);
 }
 
 void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
@@ -195,6 +198,20 @@ void CMario::OnCollisionWithQuestionBlock(LPCOLLISIONEVENT e) {
 			if(qb->GetItemType()==QBLOCK_ITEM_COIN) coin++;
 			qb->Trigger();
 		}
+	}
+}
+
+void CMario::OnCollisionWithGoldBrick(LPCOLLISIONEVENT e) {
+	CGoldBrick* gb = dynamic_cast<CGoldBrick*>(e->obj);
+	if(gb->GetState()==GOLDBRICK_STATE_COIN) {
+		gb->Delete();
+		coin++;
+		return;
+	}
+	// mario hit from beneath
+	if(e->ny>0) {
+		bool canBreak = (level!=MARIO_LEVEL_SMALL);
+		gb->Hit(canBreak);
 	}
 }
 

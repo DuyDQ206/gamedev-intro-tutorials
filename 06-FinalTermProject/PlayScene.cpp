@@ -14,7 +14,7 @@
 #include "BackgroundObject.h"
 #include "ColorBox.h"
 #include "Pipe.h"
-
+#include "GoldBrick.h"
 #include "SampleKeyEventHandler.h"
 
 using namespace std;
@@ -191,6 +191,11 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 	case OBJECT_TYPE_QUESTION_BLOCK: {
 		int itemType = (tokens.size()>=4) ? atoi(tokens[3].c_str()) : QBLOCK_ITEM_COIN;
 		obj = new CQuestionBlock(x,y,itemType);
+		break;
+	}
+	case OBJECT_TYPE_GOLD_BRICK: {
+		int contentType = (tokens.size()>=4) ? atoi(tokens[3].c_str()) : 0;
+		obj = new CGoldBrick(x,y,contentType);
 		break;
 	}
 	case OBJECT_TYPE_PORTAL:

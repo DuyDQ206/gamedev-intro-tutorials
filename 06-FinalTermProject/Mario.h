@@ -172,7 +172,8 @@ class CMario : public CGameObject
 	void OnCollisionWithQuestionBlock(LPCOLLISIONEVENT e);
 	void OnCollisionWithMushroom(LPCOLLISIONEVENT e);
 	void OnCollisionWithRaccoonTail(LPCOLLISIONEVENT e);
-
+	void OnCollisionWithGoldBrick(LPCOLLISIONEVENT e);
+	
 	int GetAniIdBig();
 	int GetAniIdSmall();
 	int GetAniIdRaccoon();

@@ -3,6 +3,7 @@
 #include "QuestionBlock.h"
 #include "Textures.h"
 #include "Game.h"
+#include "GoldBrick.h"
 
 CTailHitBox::CTailHitBox(CMario* owner) : CGameObject(0,0) {
     this->owner = owner;
@@ -34,6 +35,9 @@ void CTailHitBox::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
                 }
                 qb->Trigger();
             }
+        }
+        else if(CGoldBrick* gb = dynamic_cast<CGoldBrick*>(obj)) {
+            gb->Break();
         }
     }
 }

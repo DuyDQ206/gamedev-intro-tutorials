@@ -1,11 +1,19 @@
 #include "Goomba.h"
-
-CGoomba::CGoomba(float x, float y):CGameObject(x, y)
+#include "EdgeSensor.h"
+CGoomba::CGoomba(float x, float y): CEnemy(x, y)
 {
 	this->ax = 0;
 	this->ay = GOOMBA_GRAVITY;
 	die_start = -1;
 	SetState(GOOMBA_STATE_WALKING);
+	this->vx=0;
+	this->turnAtEdge = true;
+}
+
+void CGoomba::OnActivated() {
+	if(state==GOOMBA_STATE_WALKING) {
+		vx = -GOOMBA_WALKING_SPEED;
+	}
 }
 
 void CGoomba::GetBoundingBox(float &left, float &top, float &right, float &bottom)
@@ -35,7 +43,7 @@ void CGoomba::OnNoCollision(DWORD dt)
 void CGoomba::OnCollisionWith(LPCOLLISIONEVENT e)
 {
 	if (!e->obj->IsBlocking()) return; 
-	if (dynamic_cast<CGoomba*>(e->obj)) return; 
+	if (dynamic_cast<CEnemy*>(e->obj)) return; 
 
 	if (e->ny != 0 )
 	{
@@ -49,30 +57,25 @@ void CGoomba::OnCollisionWith(LPCOLLISIONEVENT e)
 
 void CGoomba::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 {
+	if(!UpdateActiveState()) return;
+	if(state==GOOMBA_STATE_DIE&&(GetTickCount64()-die_start)>GOOMBA_DIE_TIMEOUT) {
+		Delete();
+		return;
+	}
 	vy += ay * dt;
 	vx += ax * dt;
 
-	if ( (state==GOOMBA_STATE_DIE) && (GetTickCount64() - die_start > GOOMBA_DIE_TIMEOUT) )
-	{
-		isDeleted = true;
-		return;
-	}
-
-	CGameObject::Update(dt, coObjects);
-	CCollision::GetInstance()->Process(this, dt, coObjects);
+	CCollision::GetInstance()->Process(this,dt,coObjects);
+	if(state==GOOMBA_STATE_WALKING) UpdateEdgeSensor(dt,coObjects,GOOMBA_BBOX_WIDTH,GOOMBA_BBOX_HEIGHT);
 }
 
 
 void CGoomba::Render()
 {
-	int aniId = ID_ANI_GOOMBA_WALKING;
-	if (state == GOOMBA_STATE_DIE) 
-	{
-		aniId = ID_ANI_GOOMBA_DIE;
-	}
-
-	CAnimations::GetInstance()->Get(aniId)->Render(x,y);
-	RenderBoundingBox();
+	int aniId = state==GOOMBA_STATE_DIE ? ID_ANI_GOOMBA_DIE : ID_ANI_GOOMBA_WALKING;
+	LPANIMATION ani = CAnimations::GetInstance()->Get(aniId);
+	if(ani!=NULL) ani->Render(x,y);
+	if(sensor!=NULL&&IsAlive()) sensor->RenderBoundingBox();
 }
 
 void CGoomba::SetState(int state)
@@ -89,6 +92,25 @@ void CGoomba::SetState(int state)
 			break;
 		case GOOMBA_STATE_WALKING: 
 			vx = -GOOMBA_WALKING_SPEED;
+			ay = GOOMBA_GRAVITY;
+			break;
+		case GOOMBA_STATE_KNOCKED:
+			vy = -GOOMBA_KNOCKED_SPEED_Y;
+			ay = GOOMBA_GRAVITY;
 			break;
 	}
+}
+
+void CGoomba::OnStomped() {
+	if(IsAlive()) SetState(GOOMBA_STATE_DIE);
+}
+
+void CGoomba::OnTailHit(float attackerX) {
+	if(!IsAlive()) return;
+	SetState(GOOMBA_STATE_KNOCKED);
+	vx=(x>=attackerX) ? GOOMBA_KNOCKED_SPEED_X : -GOOMBA_KNOCKED_SPEED_X;
+}
+
+void CGoomba::OnShellHit(float shellX) {
+	OnTailHit(shellX);
 }

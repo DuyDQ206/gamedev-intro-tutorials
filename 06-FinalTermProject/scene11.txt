@@ -34,3 +34,4 @@ goomba.txt
 # Test Goomba: type=2, x, y (con 1 test ngay, con 2 test Active Region khi camera toi gan)
 2	210	400
 2	450	400
+2	256	350

@@ -4,6 +4,7 @@
 #include "Textures.h"
 #include "Game.h"
 #include "GoldBrick.h"
+#include "Enemy.h"
 
 CTailHitBox::CTailHitBox(CMario* owner) : CGameObject(0,0) {
     this->owner = owner;
@@ -38,6 +39,16 @@ void CTailHitBox::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
         }
         else if(CGoldBrick* gb = dynamic_cast<CGoldBrick*>(obj)) {
             gb->Break();
+        }
+        else if(CEnemy* enemy = dynamic_cast<CEnemy*>(obj)) {
+            if(enemy->IsAlive()) {
+                float ownerX = x;
+                if(owner!=NULL) {
+                    float Oy;
+                    owner->GetPosition(ownerX,Oy);
+                }
+                enemy->OnTailHit(ownerX);
+            }
         }
     }
 }

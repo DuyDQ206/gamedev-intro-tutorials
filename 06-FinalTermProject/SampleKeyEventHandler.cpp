@@ -35,7 +35,10 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 		mario->SetState(MARIO_STATE_TAIL_WHIP);
 		break;
 	case DIK_R: // reset
-		//Reload();
+		CGame::GetInstance()->ReloadCurrentScene();
+		break;
+	case DIK_C:
+		((LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene())->ShowStageSummary(true);
 		break;
 	}
 }

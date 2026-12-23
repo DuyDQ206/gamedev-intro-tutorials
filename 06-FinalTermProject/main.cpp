@@ -176,8 +176,9 @@ int Run()
 		{
 			frameStart = now;
 
-			CGame::GetInstance()->ProcessKeyboard();			
-			Update(dt);
+			CGame::GetInstance()->ProcessKeyboard();
+			DWORD updateDt = (dt>50) ? 50 : dt;			
+			Update(updateDt);
 			Render();
 
 			CGame::GetInstance()->SwitchScene();

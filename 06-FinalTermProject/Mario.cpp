@@ -367,6 +367,9 @@ void CMario::SetState(int state)
 		if(level==MARIO_LEVEL_RACCOON&&!isSitting&&!isTailWhipping) {
 			isTailWhipping = true;
 			tailWhipEndTime = GetTickCount64() + RACCOON_WHIP_DURATION;
+			int whipAniId = (nx>=0) ? ID_ANI_MARIO_RACCOON_WHIP_RIGHT : ID_ANI_MARIO_RACCOON_WHIP_LEFT;
+			LPANIMATION whipAni = CAnimations::GetInstance()->Get(whipAniId);
+			if(whipAni!=NULL) whipAni->Reset();
 		}
 		break;
 	case MARIO_STATE_RUNNING_RIGHT:

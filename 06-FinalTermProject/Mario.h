@@ -137,7 +137,7 @@
 #define RACCOON_SLOW_FALL_SPEED 0.05f
 #define RACCOON_WAG_DURATION 250 // tail attack time 
 
-#define RACCOON_WHIP_DURATION 240
+#define RACCOON_WHIP_DURATION 300
 
 class CTailHitBox;
 
@@ -214,6 +214,9 @@ public:
 
 	void OnNoCollision(DWORD dt);
 	void OnCollisionWith(LPCOLLISIONEVENT e);
+
+	int GetCoin() const {return coin;}
+	int GetLevel() const {return level;}
 
 	void SetLevel(int l);
 	void StartUntouchable() { untouchable = 1; untouchable_start = GetTickCount64(); }

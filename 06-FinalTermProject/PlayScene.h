@@ -28,6 +28,8 @@ protected:
 
 	void LoadAssets(LPCWSTR assetFile);
 	
+	ULONGLONG stageStartTime = 0;
+	bool isSummaryShown = false;
 public: 
 	CPlayScene(int id, LPCWSTR filePath);
 
@@ -42,6 +44,8 @@ public:
 	void PurgeDeletedObjects();
 
 	static bool IsGameObjectDeleted(const LPGAMEOBJECT& o);
+
+	void ShowStageSummary(bool isClear);
 };
 
 typedef CPlayScene* LPPLAYSCENE;

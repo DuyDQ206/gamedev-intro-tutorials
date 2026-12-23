@@ -254,6 +254,9 @@ void CPlayScene::Load()
 {
 	DebugOut(L"[INFO] Start loading scene from : %s \n", sceneFilePath);
 
+	stageStartTime = GetTickCount64();
+	isSummaryShown = false;
+		
 	ifstream f;
 	f.open(sceneFilePath);
 
@@ -315,6 +318,12 @@ void CPlayScene::Update(DWORD dt)
 	float cx, cy;
 	player->GetPosition(cx, cy);
 
+	float marioY = cy;
+	if(!isSummaryShown&&marioY>mapHeight+32.0f) {
+		ShowStageSummary(false);
+		return;
+	}
+
 	CGame *game = CGame::GetInstance();
 	cx -= game->GetBackBufferWidth() / 2.0f;
 	float maxCamX = mapWidth - (float)game->GetBackBufferWidth();
@@ -333,6 +342,38 @@ void CPlayScene::AddObject(LPGAMEOBJECT obj) {
 	// push into queue for not change vector objects size while Update loop
 	if(obj!=NULL) pendingObjects.push_back(obj);
 }
+
+void CPlayScene::ShowStageSummary(bool isClear) {
+	if(isSummaryShown) return;
+	isSummaryShown = true;
+	CMario* mario = dynamic_cast<CMario*>(player);
+	int coins = (mario!=NULL) ? mario->GetCoin() : 0;
+	int level = (mario!=NULL) ? mario->GetLevel() : MARIO_LEVEL_SMALL;
+
+	const wchar_t* levelName = (level==MARIO_LEVEL_RACCOON) ? L"Raccoon Mario" 
+	: (level==MARIO_LEVEL_BIG ? L"Big MARIO" : L"Small Mario");
+
+	DWORD elapsedSec = (DWORD)((GetTickCount64()-stageStartTime)/1000);
+
+	wchar_t msg[512];
+	swprintf_s(msg,
+	L"%s\n\n"
+	L"- Coins: %d\n"
+	L"- Level: %s\n"
+	L"- Played Time: %lu seconds\n\n"
+	L"- Do you want to play this scene again?",
+	isClear ? L"Congratulation! You cleared this scene"
+	: L"You failed", coins, levelName, elapsedSec);
+
+	const wchar_t* title = isClear ? L"SCENCE CLEAR" : L"GAME OVER";
+
+	int choice = MessageBoxW(
+		CGame::GetInstance()->GetHWND(), msg, title,
+		MB_YESNO | (isClear ? MB_ICONINFORMATION: MB_ICONWARNING) 
+	);
+	if(choice==IDYES) CGame::GetInstance()->ReloadCurrentScene();
+	else PostQuitMessage(0);
+ }
 
 void CPlayScene::Render()
 {

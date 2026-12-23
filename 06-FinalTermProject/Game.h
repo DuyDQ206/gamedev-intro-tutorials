@@ -56,6 +56,7 @@ class CGame
 	unordered_map<int, LPSCENE> scenes;
 	int current_scene = -1;
 	int next_scene = -1;
+	bool forceReload = false;
 
 	void _ParseSection_SETTINGS(string line);
 	void _ParseSection_SCENES(string line);
@@ -64,6 +65,8 @@ public:
 	// Init DirectX, Sprite Handler
 	void Init(HWND hWnd, HINSTANCE hInstance);
 
+	HWND GetHWND() {return hWnd;}
+	void ReloadCurrentScene();
 	//
 	// Draw a portion or ALL the texture at position (x,y) on the screen. (x,y) is at the CENTER of the image
 	// rect : if NULL, the whole texture will be drawn

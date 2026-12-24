@@ -166,6 +166,8 @@ class CMario : public CGameObject
 	void UpdateRaccoon(DWORD dt);
 
 	void OnCollisionWithGoomba(LPCOLLISIONEVENT e);
+	void TakeDamage();
+	void OnCollisionWithKoopa(LPCOLLISIONEVENT e);
 	void OnCollisionWithCoin(LPCOLLISIONEVENT e);
 	void OnCollisionWithPortal(LPCOLLISIONEVENT e);
 	

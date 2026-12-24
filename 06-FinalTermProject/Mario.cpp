@@ -13,6 +13,7 @@
 #include "Collision.h"
 #include "TailHitBox.h"
 #include "GoldBrick.h"
+#include "Koopa.h"
 
 void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 {
@@ -80,6 +81,8 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 		OnCollisionWithRaccoonTail(e);
 	else if(dynamic_cast<CGoldBrick*>(e->obj))
 		OnCollisionWithGoldBrick(e);
+	else if(dynamic_cast<CKoopa*>(e->obj))
+		OnCollisionWithKoopa(e);
 }
 
 void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
@@ -114,6 +117,40 @@ void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
 			}
 		}
 	}
+}
+
+void CMario::TakeDamage() {
+	if(untouchable!=0) return;
+	if(level==MARIO_LEVEL_RACCOON) {
+		level = MARIO_LEVEL_BIG;
+		isFlying = false;
+		isTailWhipping = false;
+		StartUntouchable();
+	}
+	else if(level==MARIO_LEVEL_BIG) {
+		level = MARIO_LEVEL_SMALL;
+		StartUntouchable();
+ 	}
+	else {
+		DebugOut(L">>> MARIO DIED <<< \n");
+		SetState(MARIO_STATE_DIE);
+	}
+}
+
+void CMario::OnCollisionWithKoopa(LPCOLLISIONEVENT e) {
+	CKoopa* koopa = dynamic_cast<CKoopa*>(e->obj);
+	if(!koopa->IsAlive()) return;
+
+	if(koopa->GetState()==KOOPA_STATE_SHELL_IDLE) {
+		koopa->Kick(x);
+		if(e->ny<0) vy = -MARIO_JUMP_DEFLECT_SPEED;
+		return;
+	}
+	if(e->ny<0) {
+		koopa->OnStomped();
+		vy = -MARIO_JUMP_DEFLECT_SPEED;
+	}
+	else TakeDamage();
 }
 
 void CMario::OnCollisionWithCoin(LPCOLLISIONEVENT e)

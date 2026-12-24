@@ -1,0 +1,174 @@
+#include "Koopa.h"
+#include "Animations.h"
+#include "QuestionBlock.h"
+#include "GoldBrick.h"
+#include "Game.h"
+#include "PlayScene.h"
+#include "Mario.h"
+
+CKoopa::CKoopa(float x,float y,bool hasWings) : CEnemy(x,y) {
+    this->hasWings = hasWings;
+    this->ay = KOOPA_GRAVITY;
+    this->isOnPlatform = false;
+    this->shellStartTime = 0;
+    this->turnAtEdge = false;
+    SetState(hasWings ? KOOPA_STATE_PARAKOOPA : KOOPA_STATE_WALKING);
+    this->vx=0;
+}
+
+void CKoopa::OnActivated() {
+    if(state==KOOPA_STATE_WALKING||state==KOOPA_STATE_PARAKOOPA) {
+        vx = -KOOPA_WALKING_SPEED;
+    }
+}
+
+void CKoopa::GetBoundingBox(float& l,float& t,float& r,float& b) {
+    bool isShell = (state==KOOPA_STATE_SHELL_IDLE
+                    ||state==KOOPA_STATE_SHELL_MOVING
+                    ||state==KOOPA_STATE_KNOCKED);
+    float h = isShell ? KOOPA_BBOX_HEIGHT_SHELL : KOOPA_BBOX_HEIGHT;
+    l = x-KOOPA_BBOX_WIDTH/2.0f;
+    t = y-h/2.0f;
+    r = l+KOOPA_BBOX_WIDTH;
+    b = t+h;
+}
+
+void CKoopa::SetState(int state) {
+    int prevState = this->state;
+    CGameObject::SetState(state);
+    bool wasShell = (prevState==KOOPA_STATE_SHELL_IDLE
+                    ||prevState==KOOPA_STATE_SHELL_MOVING
+                    ||prevState==KOOPA_STATE_KNOCKED);
+    bool isShell = (state==KOOPA_STATE_SHELL_IDLE
+                    ||state==KOOPA_STATE_SHELL_MOVING
+                    ||state==KOOPA_STATE_KNOCKED);
+    float dyOffset = (KOOPA_BBOX_HEIGHT-KOOPA_BBOX_HEIGHT_SHELL)/2.0f;
+    if(!wasShell&&isShell) y += dyOffset;
+    else if(wasShell&&!isShell) y -= dyOffset;
+
+    switch(state) {
+        case KOOPA_STATE_PARAKOOPA:
+        case KOOPA_STATE_WALKING:
+            ay = KOOPA_GRAVITY;
+            vx = (vx>0) ? KOOPA_WALKING_SPEED : -KOOPA_WALKING_SPEED;
+            break;
+        case KOOPA_STATE_SHELL_IDLE:
+            vx = vy = 0;
+            ay = KOOPA_GRAVITY;
+            shellStartTime = GetTickCount64();
+            break;
+        case KOOPA_STATE_SHELL_MOVING:
+            ay = KOOPA_GRAVITY;
+            break;
+        case KOOPA_STATE_KNOCKED:
+            vy = -KOOPA_KNOCKED_SPEED_Y;
+            ay = KOOPA_GRAVITY;
+            break;
+    }
+}
+
+void CKoopa::OnNoCollision(DWORD dt) {
+    x += vx*dt;
+    y += vy*dt;
+    isOnPlatform = false;
+}
+
+void CKoopa::OnCollisionWith(LPCOLLISIONEVENT e) {
+    if(state==KOOPA_STATE_SHELL_MOVING) {
+        if(CEnemy* enemy = dynamic_cast<CEnemy*>(e->obj)) {
+            if(enemy!=this&&enemy->IsAlive()) {
+                enemy->OnShellHit(this->x);
+                return;
+            }
+        }
+        if(e->nx!=0) {
+            if(CQuestionBlock* qb = dynamic_cast<CQuestionBlock*>(e->obj)) {
+                if(qb->GetState()==QBLOCK_STATE_IDLE) {
+                    if(qb->GetItemType()==QBLOCK_ITEM_COIN) {
+                        CPlayScene* scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+                        if(scene!=NULL) {
+                            CMario* mario = dynamic_cast<CMario*>(scene->GetPlayer());
+                            if(mario!=NULL) mario->AddCoin();
+                        }
+                    }
+                    qb->Trigger();
+                }
+            }
+            else if(CGoldBrick* gb = dynamic_cast<CGoldBrick*>(e->obj)) {
+                gb->Break();
+            }
+        }
+    }
+    if(!e->obj->IsBlocking()) return;
+    if(dynamic_cast<CEnemy*>(e->obj)) return;
+    if(e->ny!=0) {
+        vy = 0;
+        if(e->ny<0) isOnPlatform = true;
+    }
+    else if(e->nx!=0) {
+        vx = -vx;
+    }
+}
+
+void CKoopa::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
+    if(!UpdateActiveState()) return;
+
+    if(state==KOOPA_STATE_PARAKOOPA&&isOnPlatform) {
+        vy = -KOOPA_PARAKOOPA_JUMP_SPEED;
+        isOnPlatform = false;
+    }
+    if(state==KOOPA_STATE_SHELL_IDLE) {
+        if(GetTickCount64()-shellStartTime>=KOOPA_SHELL_TIMEOUT) {
+            SetState(KOOPA_STATE_WALKING);
+        }
+    }
+
+    vy += ay*dt;
+    CCollision::GetInstance()->Process(this,dt,coObjects);
+}
+
+void CKoopa::Render() {
+    int aniId = ID_ANI_KOOPA_WALK;
+    if(state==KOOPA_STATE_PARAKOOPA) aniId = ID_ANI_KOOPA_PARAKOOPA;
+    else if(state==KOOPA_STATE_SHELL_IDLE) {
+        ULONGLONG elapsed = GetTickCount64() - shellStartTime;
+        aniId = (elapsed>=KOOPA_SHELL_WARN_TIME) ? ID_ANI_KOOPA_SHELL_SPIN : ID_ANI_KOOPA_SHELL_IDLE;
+    }
+    else if(state==KOOPA_STATE_SHELL_MOVING||state==KOOPA_STATE_KNOCKED) aniId = ID_ANI_KOOPA_SHELL_SPIN;
+    LPANIMATION ani = CAnimations::GetInstance()->Get(aniId);
+    if(ani!=NULL) ani->Render(x,y);
+}
+
+void CKoopa::OnStomped() {
+    if(!IsAlive()) return;
+
+    if(state==KOOPA_STATE_PARAKOOPA) {
+        hasWings = false;
+        vy = 0;
+        SetState(KOOPA_STATE_WALKING);
+    }
+    else if(state==KOOPA_STATE_WALKING||state==KOOPA_STATE_SHELL_MOVING) {
+        SetState(KOOPA_STATE_SHELL_IDLE);
+    }
+}
+
+void CKoopa::Kick(float kickerX) {
+    if(state!=KOOPA_STATE_SHELL_IDLE) return;
+    vx = (x>=kickerX) ? KOOPA_SHELL_SPEED : -KOOPA_SHELL_SPEED;
+    SetState(KOOPA_STATE_SHELL_MOVING);
+}
+
+void CKoopa::OnTailHit(float attackerX) {
+    if(!IsAlive()) return;
+    hasWings = false;
+    vy = -0.22f;
+    vx = (x>=attackerX) ? 0.04f : -0.04f;
+    if(state!=KOOPA_STATE_SHELL_IDLE) SetState(KOOPA_STATE_SHELL_IDLE);
+    else shellStartTime = GetTickCount64();
+}
+
+void CKoopa::OnShellHit(float shellX) {
+    if(!IsAlive()) return;
+    vx = (x>=shellX) ? KOOPA_KNOCKED_SPEED_X : -KOOPA_KNOCKED_SPEED_X;
+    SetState(KOOPA_STATE_KNOCKED);
+}

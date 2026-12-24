@@ -1,0 +1,20 @@
+# id	left	top	right	bottom	texture_id
+[SPRITES]
+# Green Koopa Walk
+91001	93	130	108	155	10
+91002	114	129	129	155	10
+
+# Green ParaKoopa (co canh)
+91003	135	129	150	155	10
+91004	157	128	172	155	10
+
+# Koopa Shell (dung tam sprite mai rua co san trong enemies.png)
+91005	50	139	65	154	10
+91006	71	139	88	154	10
+
+# ani_id	sprite1_id	time1	sprite2_id	time2	...
+[ANIMATIONS]
+6000	91001	120	91002	120
+6001	91003	100	91004	100
+6002	91005	100
+6003	91005	80	91006	80

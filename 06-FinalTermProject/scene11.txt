@@ -35,3 +35,6 @@ goomba.txt
 2	210	400
 2	450	400
 2	256	350
+
+# Test ParaGoomba (co trong World 1-1): type=11, x, y
+11	415	390

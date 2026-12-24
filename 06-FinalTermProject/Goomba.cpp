@@ -7,7 +7,7 @@ CGoomba::CGoomba(float x, float y): CEnemy(x, y)
 	die_start = -1;
 	SetState(GOOMBA_STATE_WALKING);
 	this->vx=0;
-	this->turnAtEdge = true;
+	this->turnAtEdge = false;
 }
 
 void CGoomba::OnActivated() {

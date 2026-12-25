@@ -15,6 +15,9 @@
 #include "GoldBrick.h"
 #include "Koopa.h"
 
+#include "Plant.h"
+#include "FireBall.h"
+
 void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 {
 	vy += ay * dt;
@@ -83,6 +86,8 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 		OnCollisionWithGoldBrick(e);
 	else if(dynamic_cast<CKoopa*>(e->obj))
 		OnCollisionWithKoopa(e);
+	else if(dynamic_cast<CPlant*>(e->obj)||dynamic_cast<CFireBall*>(e->obj)) 
+		TakeDamage();
 }
 
 void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)

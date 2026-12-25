@@ -18,6 +18,7 @@
 #include "SampleKeyEventHandler.h"
 #include "ParaGoomba.h"
 #include "Koopa.h"
+#include "Plant.h"
 
 using namespace std;
 
@@ -135,7 +136,11 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 	case OBJECT_TYPE_GOOMBA: obj = new CGoomba(x,y); break;
 	case OBJECT_TYPE_BRICK: obj = new CBrick(x,y); break;
 	case OBJECT_TYPE_COIN: obj = new CCoin(x, y); break;
-
+	case OBJECT_TYPE_PLANT: {
+		int plantType = (tokens.size()>=4) ? atoi(tokens[3].c_str()) : 0;
+		obj = new CPlant(x,y,plantType);
+		break;
+	}
 	case OBJECT_TYPE_PLATFORM:
 	{
 

@@ -1,0 +1,28 @@
+# id	left	top	right	bottom	texture_id
+[SPRITES]
+# Red Venus Fire Trap (10 = enemies.png)
+92001	13	62	28	85	10
+92002	60	62	75	85	10
+
+# Green Venus Fire Trap (10 = enemies.png)
+92003	106	63	121	85	10
+
+# Red Piranha Plant (10 = enemies.png)
+92004	151	63	166	85	10
+92005	197	62	212	85	10
+
+# Green Piranha Plant (10 = enemies.png)
+92006	241	63	256	85	10
+
+# Fireball (20 = misc.png)
+92010	569	120	577	127	20
+92011	582	119	588	127	20
+
+# ani_id	sprite1_id	time1	sprite2_id	time2	...
+[ANIMATIONS]
+6500	92001	150
+6501	92002	150
+6502	92003	150
+6503	92004	160	92005	160
+6504	92006	160
+6505	92010	70	92011	70

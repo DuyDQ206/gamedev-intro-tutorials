@@ -1,10 +1,11 @@
-#include <algorithm>
+﻿#include <algorithm>
 #include "debug.h"
 
 #include "Mario.h"
 #include "Game.h"
 
 #include "Goomba.h"
+#include "Turtle.h"
 #include "Coin.h"
 #include "Star.h"
 
@@ -49,6 +50,8 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 
 	if (dynamic_cast<CGoomba*>(e->obj))
 		OnCollisionWithGoomba(e);
+    else if (dynamic_cast<CTurtle*>(e->obj))
+        OnCollisionWithTurtle(e);
 	else if (dynamic_cast<CCoin*>(e->obj))
 		OnCollisionWithCoin(e);
 	else if (dynamic_cast<CStar*>(e->obj))
@@ -361,3 +364,34 @@ void CMario::SetLevel(int l)
 	level = l;
 }
 
+
+void CMario::OnCollisionWithTurtle(LPCOLLISIONEVENT e)
+{
+    CTurtle* turtle = dynamic_cast<CTurtle*>(e->obj);
+    if (state == MARIO_STATE_DIE || turtle->IsDeleted()) return;
+    if (turtle->GetState() != TURTLE_STATE_JUMPING) return;
+    if (e->ny < 0)
+    {
+        if (vy < 0) return;
+        float tvx, tvy;
+        turtle->GetSpeed(tvx, tvy);
+        turtle->SetState(TURTLE_STATE_WALKING);
+        turtle->SetSpeed(tvx, 0);
+        float ml, mt, mr, mb, l, t, r, b;
+        GetBoundingBox(ml, mt, mr, mb);
+        e->obj->GetBoundingBox(l, t, r, b);
+        y = t - (mb - mt) / 2.0f - 0.01f;
+        vy = -MARIO_JUMP_DEFLECT_SPEED;
+        isOnPlatform = false;
+    }
+    else if (untouchable == 0)
+    {
+        if (level > MARIO_LEVEL_SMALL)
+        {
+            level = MARIO_LEVEL_SMALL;
+            StartUntouchable();
+        }
+        else
+            SetState(MARIO_STATE_DIE);
+    }
+}

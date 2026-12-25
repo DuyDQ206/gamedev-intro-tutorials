@@ -14,17 +14,19 @@ CSprite::CSprite(int id, int left, int top, int right, int bottom, LPTEXTURE tex
 	float texWidth = (float)tex->getWidth();
 	float texHeight = (float)tex->getHeight();
 
-	// Set the sprite’s shader resource view
+	// Set the spriteï¿½s shader resource view
 	sprite.pTexture = tex->getShaderResourceView();
-
-	sprite.TexCoord.x = this->left / texWidth;
-	sprite.TexCoord.y = this->top / texHeight;
 
 	int spriteWidth = (this->right - this->left + 1);
 	int spriteHeight = (this->bottom - this->top + 1);
 
-	sprite.TexSize.x = spriteWidth / texWidth;
-	sprite.TexSize.y = spriteHeight / texHeight;
+	this->origTexCoordX = this->left/texWidth;
+	sprite.TexCoord.x = this->origTexCoordX;
+	sprite.TexCoord.y = this->top/texHeight;
+
+	this->origTexSizeX = spriteWidth/texWidth;
+	sprite.TexSize.x = this->origTexSizeX;
+	sprite.TexSize.y = spriteHeight/texHeight;
 
 	sprite.ColorModulate = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);
 	sprite.TextureIndex = 0;
@@ -32,7 +34,7 @@ CSprite::CSprite(int id, int left, int top, int right, int bottom, LPTEXTURE tex
 	D3DXMatrixScaling(&this->matScaling, (FLOAT)spriteWidth, (FLOAT)spriteHeight, 1.0f);
 }
 
-void CSprite::Draw(float x, float y)
+void CSprite::Draw(float x, float y,bool flipX)
 {
 	CGame* g = CGame::GetInstance();
 	float cx, cy;
@@ -49,6 +51,15 @@ void CSprite::Draw(float x, float y)
 	D3DXMatrixTranslation(&matTranslation, x - cx, g->GetBackBufferHeight() - y + cy, 0.1f);
 
 	this->sprite.matWorld = (this->matScaling * matTranslation);
+
+	if(flipX) {
+		sprite.TexCoord.x = origTexCoordX+origTexSizeX;
+		sprite.TexSize.x = -origTexSizeX;
+	}
+	else {
+		sprite.TexCoord.x = origTexCoordX;
+		sprite.TexSize.x = origTexSizeX;
+	}
 
 	g->GetSpriteHandler()->DrawSpritesImmediate(&sprite, 1, 0, 0);
 }

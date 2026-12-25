@@ -135,8 +135,11 @@ void CKoopa::Render() {
         aniId = (elapsed>=KOOPA_SHELL_WARN_TIME) ? ID_ANI_KOOPA_SHELL_SPIN : ID_ANI_KOOPA_SHELL_IDLE;
     }
     else if(state==KOOPA_STATE_SHELL_MOVING||state==KOOPA_STATE_KNOCKED) aniId = ID_ANI_KOOPA_SHELL_SPIN;
+    
+    bool flipX = (vx>0)&&(state==KOOPA_STATE_WALKING||state==KOOPA_STATE_PARAKOOPA);
+    
     LPANIMATION ani = CAnimations::GetInstance()->Get(aniId);
-    if(ani!=NULL) ani->Render(x,y);
+    if(ani!=NULL) ani->Render(x,y,flipX);
 }
 
 void CKoopa::OnStomped() {

@@ -1,4 +1,4 @@
-/* =============================================================
+﻿/* =============================================================
 	INTRODUCTION TO GAME PROGRAMMING SE102
 	
 	SAMPLE 04 - COLLISION
@@ -34,9 +34,11 @@
 #include "Mario.h"
 #include "Brick.h"
 #include "Goomba.h"
+#include "Turtle.h"
 #include "Coin.h"
 #include "Platform.h"
 #include "Star.h"
+#include "ColorBox.h"
 
 #include "SampleKeyEventHandler.h"
 
@@ -373,6 +375,41 @@ void LoadAssetsOther()
 
 	TO-DO: Improve this function by loading texture,sprite,animation,object from file
 */
+
+void LoadAssetsTurtle()
+{
+	CTextures* textures = CTextures::GetInstance();
+	CSprites* sprites = CSprites::GetInstance();
+	CAnimations* animations = CAnimations::GetInstance();
+
+	LPTEXTURE texEnemy = textures->Get(ID_TEX_ENEMY);
+
+	sprites->Add(
+		ID_SPRITE_TURTLE + 1,
+		135, 128, 150, 155,
+		texEnemy
+	);
+
+	sprites->Add(
+		ID_SPRITE_TURTLE + 2,
+		157, 128, 172, 155,
+		texEnemy
+	);
+
+	LPANIMATION ani = new CAnimation(100);
+	ani->Add(ID_SPRITE_TURTLE + 1);
+	ani->Add(ID_SPRITE_TURTLE + 2);
+
+    animations->Add(ID_ANI_TURTLE_JUMPING, ani);
+
+    sprites->Add(ID_SPRITE_TURTLE + 3, 93, 128, 108, 155, texEnemy);
+    sprites->Add(ID_SPRITE_TURTLE + 4, 114, 128, 129, 155, texEnemy);
+    ani = new CAnimation(100);
+    ani->Add(ID_SPRITE_TURTLE + 3);
+    ani->Add(ID_SPRITE_TURTLE + 4);
+    animations->Add(ID_ANI_TURTLE_WALKING, ani);
+}
+
 void LoadResources()
 {
 	CTextures* textures = CTextures::GetInstance();
@@ -384,6 +421,7 @@ void LoadResources()
 
 	LoadAssetsMario();
 	LoadAssetsGoomba();
+	LoadAssetsTurtle();
 	LoadAssetsBrick();
 	LoadAssetsCoin();
 	LoadAssetsStar();
@@ -465,8 +503,20 @@ void Reload()
 		16, 15, 16, ID_SPRITE_CLOUD_BEGIN, ID_SPRITE_CLOUD_MIDDLE, ID_SPRITE_CLOUD_END);
 	objects.push_back(p);
 
+	objects.push_back(new CColorBox(200, 148, 80, 48,
+		D3DXCOLOR(0.4f, 0.9f, 0.2f, 1.0f)));
+
+	objects.push_back(new CColorBox(280, 132, 80, 80,
+		D3DXCOLOR(0.95f, 0.55f, 0.65f, 1.0f)));
+
+	objects.push_back(new CColorBox(360, 116, 80, 112,
+		D3DXCOLOR(0.35f, 0.65f, 1.0f, 1.0f)));
+
 	mario = new CMario(MARIO_START_X, MARIO_START_Y);
 	objects.push_back(mario);
+
+	CTurtle* turtle = new CTurtle(20.0f, 90.0f);
+	objects.push_back(turtle);
 
 	for (int j = 0; j < 4; j++)
 	{

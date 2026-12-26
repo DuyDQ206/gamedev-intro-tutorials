@@ -201,7 +201,13 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		int bodyR = atoi(tokens[7].c_str());
 		float cellW = (tokens.size()>=9) ? (float)atof(tokens[8].c_str()) : 16.0f;
 		float cellH = (tokens.size()>=10) ? (float)atof(tokens[9].c_str()) : 16.0f;
-		obj = new CPipe(x,y,heightCells,topL,topR,bodyL,bodyR,cellW,cellH);
+
+		int warpType = (tokens.size()>=11) ? atoi(tokens[10].c_str()) : 0;
+		float destX = (tokens.size()>=12) ? (float)atof(tokens[11].c_str()) : 0.0f;
+		float destY = (tokens.size()>=13) ? (float)atof(tokens[12].c_str()) : 0.0f;
+		bool destUnderground = (tokens.size()>=14) ? (atoi(tokens[13].c_str())!=0) : false;
+		obj = new CPipe(x,y,heightCells,topL,topR,bodyL,bodyR,cellW,cellH,
+						warpType,destX,destY,destUnderground);
 		break;
 	}
 	case OBJECT_TYPE_QUESTION_BLOCK: {
@@ -281,6 +287,7 @@ void CPlayScene::Load()
 
 	stageStartTime = GetTickCount64();
 	isSummaryShown = false;
+	isInUnderground = false;
 		
 	ifstream f;
 	f.open(sceneFilePath);
@@ -344,23 +351,55 @@ void CPlayScene::Update(DWORD dt)
 	player->GetPosition(cx, cy);
 
 	float marioY = cy;
-	if(!isSummaryShown&&marioY>mapHeight+32.0f) {
+	if(!isInUnderground&&!isSummaryShown&&marioY>mapHeight+32.0f) {
 		ShowStageSummary(false);
 		return;
 	}
 
 	CGame *game = CGame::GetInstance();
-	cx -= game->GetBackBufferWidth() / 2.0f;
-	float maxCamX = mapWidth - (float)game->GetBackBufferWidth();
-	if(maxCamX<0.0f) maxCamX = 0.0f;
-	if(cx<0.0f) cx = 0.0f;
-	if(cx>maxCamX) cx = maxCamX;
+	if(isInUnderground) {
+		cx -= game->GetBackBufferWidth()/2.0f;
+		float maxUdergCamX = undergroundMaxX-(float)game->GetBackBufferWidth();
+		if(cx<undergroundMinX) cx = undergroundMinX;
+		if(cx>maxUdergCamX) cx = maxUdergCamX;
+		cy = undergroundCamY;
+	}
+	else {
+		cx -= game->GetBackBufferWidth() / 2.0f;
+		float maxCamX = mapWidth - (float)game->GetBackBufferWidth();
+		if(maxCamX<0.0f) maxCamX = 0.0f;
+		if(cx<0.0f) cx = 0.0f;
+		if(cx>maxCamX) cx = maxCamX;
 
-	cy -= game->GetBackBufferHeight()/2.0f;
-	if(cy>groundCamY) cy = groundCamY;
-	if(cy<0.0f) cy = 0.0f;
+		cy -= game->GetBackBufferHeight()/2.0f;
+		if(cy>groundCamY) cy = groundCamY;
+		if(cy<0.0f) cy = 0.0f;
+	}
+	
 	game->SetCamPos(cx,cy);
 	PurgeDeletedObjects();
+}
+
+CPipe* CPlayScene::FindWarpPipeForMario(int requiredWarpType) {
+	if(player==NULL) return NULL;
+	float mL,mT,mR,mB; // mario hitbox
+	player->GetBoundingBox(mL,mT,mR,mB);
+	float mCenterX = (mL+mR)/2.0f;
+
+	for(size_t i=0;i<objects.size();i++) {
+		CPipe* pipe = dynamic_cast<CPipe*>(objects[i]);
+		if(pipe==NULL||pipe->GetWarpType()!=requiredWarpType) continue;
+
+		float pL,pT,pR,pB;
+		pipe->GetBoundingBox(pL,pT,pR,pB);
+
+		bool withinPipeX = (mCenterX>=pL+2.0f&&mCenterX<=pR-2.0f);
+		if(!withinPipeX) continue;
+
+		if(requiredWarpType==PIPE_WARP_DOWN&&abs(mB-pT)<=4.0f) return pipe;
+		if(requiredWarpType==PIPE_WARP_UP&&mT>=pB-4.0f&&mT<=pB+12.0f) return pipe;
+	}
+	return NULL;
 }
 
 void CPlayScene::AddObject(LPGAMEOBJECT obj) {

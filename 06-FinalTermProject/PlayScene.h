@@ -6,7 +6,8 @@
 #include "Brick.h"
 #include "Mario.h"
 #include "Goomba.h"
-//#include "Koopas.h"
+// #include "Koopas.h"
+#include "Pipe.h"
 
 
 class CPlayScene: public CScene
@@ -30,6 +31,13 @@ protected:
 	
 	ULONGLONG stageStartTime = 0;
 	bool isSummaryShown = false;
+
+	bool isInUnderground = false;
+	float undergroundMinX = 2048.0f;
+	float undergroundMaxX = 2464.0f;
+	float undergroundCamY = 386.0f;
+
+	
 public: 
 	CPlayScene(int id, LPCWSTR filePath);
 
@@ -46,6 +54,9 @@ public:
 	static bool IsGameObjectDeleted(const LPGAMEOBJECT& o);
 
 	void ShowStageSummary(bool isClear);
+	void SetUnderground(bool isInUnderground) {this->isInUnderground=isInUnderground;}
+	bool IsInUnderground() const {return isInUnderground;} 
+	CPipe* FindWarpPipeForMario(int requiredWarpType);
 };
 
 typedef CPlayScene* LPPLAYSCENE;

@@ -6,7 +6,9 @@ CPipe::CPipe(
 	float x, float y,
 	int heightCells,
 	int topL, int topR, int bodyL, int bodyR,
-	float cellWidth, float cellHeight) : CGameObject(x, y) 
+	float cellWidth, float cellHeight,
+    int warpType,float destX,float destY,
+    bool destUnderground) : CGameObject(x, y) 
 {
     this->heightCells = (heightCells > 0) ? heightCells : 1;
 	this->spriteIdTopLeft = topL;
@@ -16,6 +18,11 @@ CPipe::CPipe(
 	this->cellWidth = cellWidth;
 	this->cellHeight = cellHeight;
 	this->renderLayer = LAYER_PIPE;
+    
+    this->warpType = warpType;
+    this->destX = destX;
+    this->destY = destY;
+    this->destUnderground = destUnderground;
 }
 void CPipe::Render() {
     CSprites* sprites = CSprites::GetInstance();

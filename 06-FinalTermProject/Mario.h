@@ -139,7 +139,11 @@
 
 #define RACCOON_WHIP_DURATION 300
 
+#define MARIO_PIPE_WARP_SPEED 0.04f
+#define MARIO_PIPE_WARP_DURATION 500
+
 class CTailHitBox;
+class CPipe;
 
 class CMario : public CGameObject
 {
@@ -179,6 +183,12 @@ class CMario : public CGameObject
 	int GetAniIdBig();
 	int GetAniIdSmall();
 	int GetAniIdRaccoon();
+
+	bool isPipeWarping;
+	int pipeWarpPhase; // warping down(1), warping up(2)
+	int pipeWarpDir; // up(-1) or down(+1)
+	ULONGLONG pipeWarpStart;
+	CPipe* targetWarpPipe;
 public:
 	CMario(float x, float y) : CGameObject(x, y)
 	{
@@ -201,6 +211,12 @@ public:
 		isTailWhipping = false;
 		tailWhipEndTime = 0;
 		tailHitBox = NULL;
+
+		isPipeWarping = false;
+		pipeWarpPhase = 0;
+		pipeWarpDir = 1;
+		pipeWarpStart = 0;
+		targetWarpPipe = NULL;
 
 		renderLayer = LAYER_PLAYER;
 	}
@@ -225,4 +241,7 @@ public:
 	void StartUntouchable() { untouchable = 1; untouchable_start = GetTickCount64(); }
 	void AddCoin(int amount=1) {coin+=amount;}
 	void GetBoundingBox(float& left, float& top, float& right, float& bottom);
+
+	void StartPipeWarp(CPipe* pipe);
+	bool IsPipeWarping() const {return isPipeWarping;}
 };

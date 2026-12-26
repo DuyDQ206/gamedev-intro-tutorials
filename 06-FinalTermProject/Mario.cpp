@@ -17,9 +17,33 @@
 
 #include "Plant.h"
 #include "FireBall.h"
+#include "Pipe.h"
+#include "PlayScene.h"
 
 void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 {
+	if(isPipeWarping) {
+		ULONGLONG now = GetTickCount64();
+		y += pipeWarpDir*MARIO_PIPE_WARP_SPEED*dt;
+		if(now-pipeWarpStart>=MARIO_PIPE_WARP_DURATION) {
+			if(pipeWarpPhase==1&&targetWarpPipe!=NULL) {
+				x = targetWarpPipe->GetDestX();
+				y = targetWarpPipe->GetDestY();
+				CPlayScene* scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+				if(scene!=NULL) scene->SetUnderground(targetWarpPipe->IsDestUnderGround());
+				pipeWarpPhase = 2;
+				pipeWarpStart = now;
+			}
+			else {
+				isPipeWarping = false;
+				pipeWarpPhase = 0;
+				targetWarpPipe = NULL;
+				renderLayer = LAYER_PLAYER;
+				vy = 0.0f;
+			}
+		}
+		return;
+	}
 	vy += ay * dt;
 	vx += ax * dt;
 
@@ -558,3 +582,19 @@ void CMario::SetLevel(int l)
 	level = l;
 }
 
+void CMario::StartPipeWarp(CPipe* pipe) {
+	if(pipe==NULL||isPipeWarping) return;
+	isPipeWarping = true;
+	pipeWarpPhase = 1;
+	pipeWarpStart = GetTickCount64();
+	targetWarpPipe = pipe;
+	
+	pipeWarpDir = (pipe->GetWarpType()==PIPE_WARP_DOWN) ? 1 : -1;
+	x = pipe->GetCenterX();
+	vx = 0.0f;
+	vy = 0.0f;
+	ax = 0.0f;
+	isSitting = false;
+	isFlying = false;
+	renderLayer = LAYER_BEHIND_PIPE;
+}

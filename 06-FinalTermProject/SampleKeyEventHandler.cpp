@@ -5,6 +5,7 @@
 
 #include "Mario.h"
 #include "PlayScene.h"
+#include "Pipe.h"
 
 void CSampleKeyHandler::OnKeyDown(int KeyCode)
 {
@@ -13,9 +14,21 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 
 	switch (KeyCode)
 	{
-	case DIK_DOWN:
-		mario->SetState(MARIO_STATE_SIT);
+	case DIK_DOWN:{
+		if(mario->IsPipeWarping()) break;
+		LPPLAYSCENE scene = dynamic_cast<LPPLAYSCENE>(CGame::GetInstance()->GetCurrentScene());
+		CPipe* pipe = (scene!=NULL) ? scene->FindWarpPipeForMario(PIPE_WARP_DOWN) : NULL;
+		if(pipe!=NULL) mario->StartPipeWarp(pipe);
+		else mario->SetState(MARIO_STATE_SIT);
 		break;
+	}
+	case DIK_UP: {
+		if(mario->IsPipeWarping()) break;
+		LPPLAYSCENE scene = dynamic_cast<LPPLAYSCENE>(CGame::GetInstance()->GetCurrentScene());
+		CPipe* pipe = (scene!=NULL) ? scene->FindWarpPipeForMario(PIPE_WARP_UP) : NULL;
+		if(pipe!=NULL) mario->StartPipeWarp(pipe);
+		break;
+	}
 	case DIK_S:
 		mario->SetState(MARIO_STATE_JUMP);
 		break;
@@ -63,7 +76,9 @@ void CSampleKeyHandler::KeyState(BYTE *states)
 {
 	LPGAME game = CGame::GetInstance();
 	CMario* mario = (CMario*)((LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene())->GetPlayer();
-
+	
+	if(mario->IsPipeWarping())  return;
+	
 	if (game->IsKeyDown(DIK_RIGHT))
 	{
 		if (game->IsKeyDown(DIK_A))

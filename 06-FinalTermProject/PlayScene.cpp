@@ -19,6 +19,7 @@
 #include "ParaGoomba.h"
 #include "Koopa.h"
 #include "Plant.h"
+#include "GoalBox.h"
 
 using namespace std;
 
@@ -141,6 +142,9 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		obj = new CPlant(x,y,plantType);
 		break;
 	}
+	case OBJECT_TYPE_GOAL_BOX:
+		obj = new CGoalBox(x,y);
+		break;
 	case OBJECT_TYPE_PLATFORM:
 	{
 

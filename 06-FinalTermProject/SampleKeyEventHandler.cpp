@@ -53,6 +53,10 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 	case DIK_C:
 		((LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene())->ShowStageSummary(true);
 		break;
+	case DIK_I:
+		// Kích hoạt trạng thái bất tử tạm thời (MARIO_UNTOUCHABLE_TIME = 2500ms)
+		mario->ToggleUntouchable();
+		break;
 	}
 }
 

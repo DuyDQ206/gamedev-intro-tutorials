@@ -10,4 +10,11 @@
 # Raccoon tail
 80010	300	208	315	221	20
 
+# Goal Cards (Mushroom, Fire Flower, Star - lay tu misc.png)
+80021	350	282	362	293	20
+80022	366	282	378	293	20
+80023	382	282	394	293	20
+
 [ANIMATIONS]
+# Goal Card luan phien 3 the (150ms/frame)
+8100	80021	150	80022	150	80023	150

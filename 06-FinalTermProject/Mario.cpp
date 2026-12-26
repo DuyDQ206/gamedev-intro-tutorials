@@ -19,6 +19,7 @@
 #include "FireBall.h"
 #include "Pipe.h"
 #include "PlayScene.h"
+#include "GoalBox.h"
 
 void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 {
@@ -49,12 +50,6 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 
 	if (abs(vx) > abs(maxVx)) vx = maxVx;
 	UpdateRaccoon(dt);
-	// reset untouchable timer if untouchable time has passed
-	if ( GetTickCount64() - untouchable_start > MARIO_UNTOUCHABLE_TIME) 
-	{
-		untouchable_start = 0;
-		untouchable = 0;
-	}
 
 	CCollision::GetInstance()->Process(this, dt, coObjects);
 	if(isTailWhipping) {
@@ -67,6 +62,11 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 			tailHitBox->SetPosition(x+nx*12.0f,y+4.0f);
 			tailHitBox->Update(dt,coObjects);
 		}
+	}
+
+	if(!isManualUntouchable&&GetTickCount64()-untouchable_start>MARIO_UNTOUCHABLE_TIME) {
+		untouchable_start = 0;
+		untouchable = 0;
 	}
 }
 
@@ -112,6 +112,11 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 		OnCollisionWithKoopa(e);
 	else if(dynamic_cast<CPlant*>(e->obj)||dynamic_cast<CFireBall*>(e->obj)) 
 		TakeDamage();
+	else if(CGoalBox* goalBox = dynamic_cast<CGoalBox*>(e->obj)) {
+		goalBox->Trigger();
+		vx = 0.0f;
+		ax = 0.0f;
+	}
 }
 
 void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
@@ -433,6 +438,8 @@ void CMario::Render()
 	else if (level == MARIO_LEVEL_SMALL)
 		aniId = GetAniIdSmall();
 
+	if(untouchable==1&&(GetTickCount64()/80)%2==0) return;
+
 	animations->Get(aniId)->Render(x, y);
 	if (isTailWhipping && tailHitBox != NULL) tailHitBox->Render();
 	//RenderBoundingBox();
@@ -597,4 +604,9 @@ void CMario::StartPipeWarp(CPipe* pipe) {
 	isSitting = false;
 	isFlying = false;
 	renderLayer = LAYER_BEHIND_PIPE;
+}
+void CMario::ToggleUntouchable() {
+	isManualUntouchable = !isManualUntouchable;
+	untouchable = isManualUntouchable ? 1 : 0;
+	untouchable_start = GetTickCount64();
 }

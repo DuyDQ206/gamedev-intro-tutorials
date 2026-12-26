@@ -167,6 +167,8 @@ class CMario : public CGameObject
 	ULONGLONG tailWhipEndTime;
 	CTailHitBox* tailHitBox;
 	
+	bool isManualUntouchable = false;
+
 	void UpdateRaccoon(DWORD dt);
 
 	void OnCollisionWithGoomba(LPCOLLISIONEVENT e);
@@ -217,6 +219,7 @@ public:
 		pipeWarpDir = 1;
 		pipeWarpStart = 0;
 		targetWarpPipe = NULL;
+		isManualUntouchable = false;
 
 		renderLayer = LAYER_PLAYER;
 	}
@@ -244,4 +247,5 @@ public:
 
 	void StartPipeWarp(CPipe* pipe);
 	bool IsPipeWarping() const {return isPipeWarping;}
+	void ToggleUntouchable();
 };

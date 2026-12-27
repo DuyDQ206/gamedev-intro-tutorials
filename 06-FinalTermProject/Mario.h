@@ -132,10 +132,11 @@
 
 #define RACCOON_PMETER_CHARGE_RATE 0.001f //increase 
 #define RACCOON_PMETER_DECAY_RATE 0.0007f //decrease
-#define RACCOON_FLY_TIME 4000
-#define RACCOON_FLY_SPEED 0.22f
+#define RACCOON_FLY_TIME 4200
+#define RACCOON_FLY_SPEED 0.5f
 #define RACCOON_SLOW_FALL_SPEED 0.05f
-#define RACCOON_WAG_DURATION 250 // tail attack time 
+#define RACCOON_WAG_DURATION 300 // tail attack time 
+#define RACCOON_PMETER_HOLD_TIME 400
 
 #define RACCOON_WHIP_DURATION 300
 
@@ -162,6 +163,7 @@ class CMario : public CGameObject
 	bool isFlying;
 	ULONGLONG flyStartTime;
 	ULONGLONG tailWagEndTime;
+	ULONGLONG pMeterFullEndTime;
 
 	bool isTailWhipping;
 	ULONGLONG tailWhipEndTime;
@@ -209,7 +211,8 @@ public:
 		isFlying = false;
 		flyStartTime = 0;
 		tailWagEndTime = 0;
-		
+		pMeterFullEndTime = 0;
+
 		isTailWhipping = false;
 		tailWhipEndTime = 0;
 		tailHitBox = NULL;

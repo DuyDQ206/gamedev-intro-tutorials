@@ -374,9 +374,12 @@ void CMario::UpdateRaccoon(DWORD dt) {
 	// charge P-Meter when mario stand on surface and run with max speed
 	if(isOnPlatform&&abs(vx)>=MARIO_RUNNING_SPEED*0.95f) {
 		pMeter += RACCOON_PMETER_CHARGE_RATE*dt;
-		if(pMeter>1.0f) pMeter = 1.0f;
+		if(pMeter>=1.0f) {
+			pMeter = 1.0f;
+			pMeterFullEndTime = now+RACCOON_PMETER_HOLD_TIME;
+		}
 	}
-	else if(!isFlying) {
+	else if(!isFlying&&now>=pMeterFullEndTime) {
 		// not enough speed(and not depart) -> decrease P-Meter
 		pMeter -= RACCOON_PMETER_DECAY_RATE*dt;
 		if(pMeter<0.0f) pMeter = 0.0f;
@@ -384,6 +387,7 @@ void CMario::UpdateRaccoon(DWORD dt) {
 	if(isFlying&&(now-flyStartTime>RACCOON_FLY_TIME)) {
 		isFlying = false;
 		pMeter = 0.0f;
+		pMeterFullEndTime = 0;
 	}
 	if(!isFlying&&now<tailWagEndTime&&vy>RACCOON_SLOW_FALL_SPEED) {
 		vy = RACCOON_SLOW_FALL_SPEED;
@@ -490,7 +494,7 @@ void CMario::SetState(int state)
 		if (isSitting) break;
 		if (isOnPlatform)
 		{
-			if (abs(this->vx) == MARIO_RUNNING_SPEED)
+			if (abs(this->vx) == MARIO_RUNNING_SPEED*0.95f)
 				vy = -MARIO_JUMP_RUN_SPEED_Y;
 			else
 				vy = -MARIO_JUMP_SPEED_Y;

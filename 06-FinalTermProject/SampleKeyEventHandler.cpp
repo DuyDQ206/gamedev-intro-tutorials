@@ -81,8 +81,13 @@ void CSampleKeyHandler::KeyState(BYTE *states)
 	LPGAME game = CGame::GetInstance();
 	CMario* mario = (CMario*)((LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene())->GetPlayer();
 	
-	if(mario->IsPipeWarping())  return;
+	if(mario->IsPipeWarping()) {
+		mario->SetHoldingJump(false);
+		return;
+	}
 	
+	mario->SetHoldingJump(game->IsKeyDown(DIK_S)!=0);
+
 	if (game->IsKeyDown(DIK_RIGHT))
 	{
 		if (game->IsKeyDown(DIK_A))

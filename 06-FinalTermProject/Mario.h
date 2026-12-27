@@ -164,6 +164,7 @@ class CMario : public CGameObject
 	ULONGLONG flyStartTime;
 	ULONGLONG tailWagEndTime;
 	ULONGLONG pMeterFullEndTime;
+	bool isHoldingJump;
 
 	bool isTailWhipping;
 	ULONGLONG tailWhipEndTime;
@@ -212,6 +213,7 @@ public:
 		flyStartTime = 0;
 		tailWagEndTime = 0;
 		pMeterFullEndTime = 0;
+		isHoldingJump = false;
 
 		isTailWhipping = false;
 		tailWhipEndTime = 0;
@@ -229,7 +231,7 @@ public:
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
 	void Render();
 	void SetState(int state);
-
+	void SetHoldingJump(bool holding) {isHoldingJump=holding;}
 	int IsCollidable()
 	{ 
 		return (state != MARIO_STATE_DIE); 

@@ -389,7 +389,9 @@ void CMario::UpdateRaccoon(DWORD dt) {
 		pMeter = 0.0f;
 		pMeterFullEndTime = 0;
 	}
-	if(!isFlying&&now<tailWagEndTime&&vy>RACCOON_SLOW_FALL_SPEED) {
+
+	bool isSlowFalling = !isOnPlatform&&((isHoldingJump&&vy>0)||now<tailWagEndTime);
+	if(isSlowFalling&&vy>RACCOON_SLOW_FALL_SPEED) {
 		vy = RACCOON_SLOW_FALL_SPEED;
 	}
 }
@@ -398,7 +400,7 @@ int CMario::GetAniIdRaccoon() {
 	int aniId = -1;
 	if (isTailWhipping) return (nx >= 0) ? ID_ANI_MARIO_RACCOON_WHIP_RIGHT : ID_ANI_MARIO_RACCOON_WHIP_LEFT;
 	if(!isOnPlatform) {
-		if(isFlying||GetTickCount64()<tailWagEndTime) {
+		if(isFlying||GetTickCount64()<tailWagEndTime||(isHoldingJump&&vy>0)) {
 			aniId = (nx>=0) ? ID_ANI_MARIO_RACCOON_FLY_RIGHT : ID_ANI_MARIO_RACCOON_FLY_LEFT;
 		}
 		else if(abs(ax)==MARIO_ACCEL_RUN_X) {
@@ -494,7 +496,7 @@ void CMario::SetState(int state)
 		if (isSitting) break;
 		if (isOnPlatform)
 		{
-			if (abs(this->vx) == MARIO_RUNNING_SPEED*0.95f)
+			if (abs(this->vx) >= MARIO_RUNNING_SPEED*0.95f)
 				vy = -MARIO_JUMP_RUN_SPEED_Y;
 			else
 				vy = -MARIO_JUMP_SPEED_Y;

@@ -6,14 +6,16 @@
 #include "PlayScene.h"
 #include "Mario.h"
 
-CKoopa::CKoopa(float x,float y,bool hasWings) : CEnemy(x,y) {
+CKoopa::CKoopa(float x,float y,bool hasWings,bool isRed) : CEnemy(x,y) {
     this->hasWings = hasWings;
     this->ay = KOOPA_GRAVITY;
     this->isOnPlatform = false;
     this->shellStartTime = 0;
-    this->turnAtEdge = false;
+    this->turnAtEdge = isRed;
     SetState(hasWings ? KOOPA_STATE_PARAKOOPA : KOOPA_STATE_WALKING);
     this->vx=0;
+    this->isRed=isRed;
+    this->wallBounceCount=0;
 }
 
 void CKoopa::OnActivated() {
@@ -59,6 +61,7 @@ void CKoopa::SetState(int state) {
             break;
         case KOOPA_STATE_SHELL_MOVING:
             ay = KOOPA_GRAVITY;
+            wallBounceCount = 0;
             break;
         case KOOPA_STATE_KNOCKED:
             vy = -KOOPA_KNOCKED_SPEED_Y;
@@ -107,6 +110,9 @@ void CKoopa::OnCollisionWith(LPCOLLISIONEVENT e) {
     }
     else if(e->nx!=0) {
         vx = -vx;
+        if(state==KOOPA_STATE_SHELL_MOVING) {
+            wallBounceCount++;
+        }
     }
 }
 
@@ -125,16 +131,23 @@ void CKoopa::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
 
     vy += ay*dt;
     CCollision::GetInstance()->Process(this,dt,coObjects);
+    if(state==KOOPA_STATE_SHELL_MOVING&&wallBounceCount>=KOOPA_MAX_WALL_BOUNCES) {
+        wallBounceCount = 0;
+        SetState(KOOPA_STATE_WALKING);
+    }
+    if(state==KOOPA_STATE_WALKING) UpdateEdgeSensor(dt,coObjects,KOOPA_BBOX_WIDTH,KOOPA_BBOX_HEIGHT);
 }
 
 void CKoopa::Render() {
-    int aniId = ID_ANI_KOOPA_WALK;
+    int aniId = isRed ? ID_ANI_KOOPA_RED_WALK : ID_ANI_KOOPA_WALK;
+    int aniShellIdle = isRed ? ID_ANI_KOOPA_RED_SHELL_IDLE : ID_ANI_KOOPA_SHELL_IDLE;
+    int aniShellSpin = isRed ? ID_ANI_KOOPA_RED_SHELL_SPIN : ID_ANI_KOOPA_SHELL_SPIN;
     if(state==KOOPA_STATE_PARAKOOPA) aniId = ID_ANI_KOOPA_PARAKOOPA;
     else if(state==KOOPA_STATE_SHELL_IDLE) {
         ULONGLONG elapsed = GetTickCount64() - shellStartTime;
-        aniId = (elapsed>=KOOPA_SHELL_WARN_TIME) ? ID_ANI_KOOPA_SHELL_SPIN : ID_ANI_KOOPA_SHELL_IDLE;
+        aniId = (elapsed>=KOOPA_SHELL_WARN_TIME) ? aniShellSpin : aniShellIdle;
     }
-    else if(state==KOOPA_STATE_SHELL_MOVING||state==KOOPA_STATE_KNOCKED) aniId = ID_ANI_KOOPA_SHELL_SPIN;
+    else if(state==KOOPA_STATE_SHELL_MOVING||state==KOOPA_STATE_KNOCKED) aniId = aniShellSpin;
     
     bool flipX = (vx>0)&&(state==KOOPA_STATE_WALKING||state==KOOPA_STATE_PARAKOOPA);
     

@@ -43,7 +43,13 @@ void CQuestionBlock::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
             if(itemType==QBLOCK_ITEM_MUSHROOM) {
                 CPlayScene* scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
                 if(scene==NULL) return;
-                scene->AddObject(new CMushroom(x,startY,MUSHROOM_TYPE_RED,1));
+                int dir = -1;
+                if(scene->GetPlayer()!=NULL) {
+                    float marioX,marioY;
+                    scene->GetPlayer()->GetPosition(marioX,marioY);
+                    dir = (marioX<x) ? 1 : -1;
+                }
+                scene->AddObject(new CMushroom(x,startY,MUSHROOM_TYPE_RED,dir));
             }
         }
     }

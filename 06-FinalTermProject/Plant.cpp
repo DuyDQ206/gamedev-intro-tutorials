@@ -119,6 +119,11 @@ void CPlant::Render() {
 }
 
 void CPlant::GetBoundingBox(float& l,float& t,float& r,float& b) {
+    if(IsAlive()) {
+        l=t=r=b=0;
+        return;
+    }
+    
     t = y - PLANT_BBOX_HEIGHT/2.0f;
     l= x-PLANT_BBOX_WIDTH/2.0f;
     r = l +PLANT_BBOX_WIDTH;

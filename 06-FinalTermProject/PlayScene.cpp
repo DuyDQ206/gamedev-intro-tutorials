@@ -127,7 +127,8 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 		break;
 
 	case OBJECT_TYPE_KOOPAS: {
-		obj = new CKoopa(x,y,false);
+		bool isRed = (tokens.size()>=4) ? (atoi(tokens[3].c_str())!=0) : false;
+		obj = new CKoopa(x,y,false,isRed);
 		break;
 	}
 	case OBJECT_TYPE_PARAKOOPA: {

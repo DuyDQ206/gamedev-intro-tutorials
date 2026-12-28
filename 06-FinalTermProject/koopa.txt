@@ -8,13 +8,24 @@
 91003	135	129	150	155	10
 91004	157	128	172	155	10
 
-# Koopa Shell (dung tam sprite mai rua co san trong enemies.png)
+# Red Koopa Shell (mai rua do)
 91005	50	139	65	154	10
 91006	71	139	88	154	10
 
+# Red Koopa Walk (rua do di bo)
+91011	6	130	21	155	10
+91012	28	129	43	155	10
+
+# Green Koopa Shell (enemies.png khong co sprite mai xanh rieng -> dung tam sprite mai co san)
 # ani_id	sprite1_id	time1	sprite2_id	time2	...
 [ANIMATIONS]
+# Green Koopa & Shell (dung tam 91005/91006)
 6000	91001	120	91002	120
 6001	91003	100	91004	100
 6002	91005	100
 6003	91005	80	91006	80
+
+# Red Koopa & Red Shell
+6010	91011	120	91012	120
+6012	91005	100
+6013	91005	80	91006	80

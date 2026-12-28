@@ -99,20 +99,16 @@ plant.txt
 # =====================================================================
 # 5. PIPES & PLANTS
 # =====================================================================
-# Ong 1 (x=352..383)
+# Ong 1 + Red Venus Fire Trap (x=352..383)
+13	368	382	0
 8	360	376	3	62001	62002	62003	62004
-# Ong 2 + Red Venus Fire Trap
-13	560	366	0
-8	552	360	4	62001	62002	62003	62004
-# Ong 3 + Green Piranha Plant
-13	656	382	2
-8	648	376	3	62001	62002	62003	62004
-# Ong 4 & 5 sau bac thang (x=1792 & x=1856)
+# Ong 4 + Green Piranha Plant & Ong 5 + Green Venus Fire Trap (x=1792 & x=1856)
+13	1808	398	2
 8	1800	392	2	62001	62002	62003	62004
-13	1864	374	0
+13	1872	382	1
 8	1864	376	3	62001	62002	62003	62004
-# Ong cao tren troi (chui xuong ham bi mat) & ong thap ben duoi (x=2256)
-8	2264	136	11	62001	62002	62003	62004	16	16	1	2112	456	1
+# Ong cao tren troi (chui xuong ham bi mat, y=120..296) & ong thap ben duoi (x=2256)
+8	2264	120	12	62001	62002	62003	62004	16	16	1	2112	456	1
 8	2264	392	2	62001	62002	62003	62004
 # Ong cuoi chui tu ham len (x=2320)
 8	2328	392	2	62001	62002	62003	62004
@@ -122,20 +118,17 @@ plant.txt
 # =====================================================================
 # Cum QBlock dau man (0=Coin, 1=Mushroom, 2=RaccoonTail)
 9	184	360	0
-9	200	360	1
+9	200	360	0
 9	232	312	0
-9	248	312	2
+9	248	312	1
+# QBlock tren Green ColorBox 1b (chua Super Leaf / RaccoonTail)
+9	424	328	2
 # QBlock tren doan dat nho cao & giua man
 9	664	392	0
 9	712	360	0
 9	1448	136	2
-9	1480	376	0
+9	1480	376	2
 
-# GoldBrick dau man
-10	120	360
-10	136	360
-10	296	360
-10	312	360
 # GoldBrick lo lung giua man
 10	1512	344
 10	1528	344
@@ -201,8 +194,8 @@ plant.txt
 4	2230	536
 4	2180	552
 4	2230	552
-4	2196	570
-4	2212	570
+4	2196	568
+4	2212	568
 
 # =====================================================================
 # 8. HAM BI MAT (y=432..623) - Tuong gach xanh + Ong cong den
@@ -240,22 +233,29 @@ plant.txt
 8	2328	440	2	62101	62102	62103	62104	16	16	2	2336	390	0
 
 # =====================================================================
-# 9. ENEMIES (Goomba=2, Koopa=3, ParaGoomba=11, ParaKoopa=12)
+# 9. ENEMIES (Goomba=2, Koopa=3 [x y isRed], ParaGoomba=11, ParaKoopa=12)
 # =====================================================================
-2	210	400
+# Vung 1: dau man (1 Goomba duoi cum 4 QBlock)
+2	220	400
+
+# Vung 2: cum ColorBox 1b (1 Goomba duoi dat + 1 Red Koopa tren Green ColorBox thu 2)
 2	450	400
-2	256	350
-11	415	390
-3	320	390
-12	500	385
+3	544	368	1
+
+# Vung 3: nen dat nho cao (2 Goomba + 1 ParaGoomba)
 2	780	380
 2	830	380
 11	960	380
-3	1280	400
-2	1380	400
-12	1720	360
-2	1920	400
-2	2020	350
+
+# Vung 4: cum ColorBox 2 sau ho 1 (3 Green ParaKoopa + 1 Green Koopa ben phai)
+12	1320	330
+12	1370	300
+12	1420	300
+3	1465	400	0
+
+# Vung 5: kim tu thap GoldBrick & cum ColorBox 3 cuoi man (1 Green ParaKoopa + 1 Green Koopa)
+12	2104	365
+3	2210	400	0
 
 # =====================================================================
 # 10. GOAL BOX CUOI MAN (type=15, x=2696, y=344)

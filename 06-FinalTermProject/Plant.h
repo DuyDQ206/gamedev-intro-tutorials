@@ -38,7 +38,7 @@ public:
     void Render() override;
     void GetBoundingBox(float& l,float& t,float& r,float& b) override;
     int IsCollidable() override {return (isActive&&state!=PLANT_STATE_HIDDEN) ? 1:0;}
-    bool IsAlive() const override {return state!=PLANT_STATE_HIDDEN;}
+    bool IsAlive() const override {return state!=PLANT_STATE_HIDDEN&&y<maxY-2.0f;}
     void OnTailHit(float attackerX) override;
     void OnShellHit(float shellX) override;
 };

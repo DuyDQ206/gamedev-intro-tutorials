@@ -110,8 +110,12 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 		OnCollisionWithGoldBrick(e);
 	else if(dynamic_cast<CKoopa*>(e->obj))
 		OnCollisionWithKoopa(e);
-	else if(dynamic_cast<CPlant*>(e->obj)||dynamic_cast<CFireBall*>(e->obj)) 
+	else if(CPlant* plant = dynamic_cast<CPlant*>(e->obj)) {
+		if(plant->IsAlive()) TakeDamage();
+	}
+	else if(dynamic_cast<CFireBall*>(e->obj)) {
 		TakeDamage();
+	}
 	else if(CGoalBox* goalBox = dynamic_cast<CGoalBox*>(e->obj)) {
 		goalBox->Trigger();
 		vx = 0.0f;
@@ -389,7 +393,10 @@ void CMario::UpdateRaccoon(DWORD dt) {
 		pMeter = 0.0f;
 		pMeterFullEndTime = 0;
 	}
-
+	if(isFlying&&isHoldingJump&&vy>0&&now>=tailWagEndTime) {
+		vy = -RACCOON_FLY_SPEED;
+		tailWagEndTime = now + RACCOON_WAG_DURATION;
+	}
 	bool isSlowFalling = !isOnPlatform&&((isHoldingJump&&vy>0)||now<tailWagEndTime);
 	if(isSlowFalling&&vy>RACCOON_SLOW_FALL_SPEED) {
 		vy = RACCOON_SLOW_FALL_SPEED;

@@ -16,6 +16,7 @@
 #define QBLOCK_ITEM_COIN 0
 #define QBLOCK_ITEM_MUSHROOM 1
 #define QBLOCK_ITEM_RACCOON_TAIL 2
+#define QBLOCK_ITEM_1UP 3
 
 // physical bouncing index
 #define QBLOCK_BOUNCE_SPEED 0.18f
@@ -25,6 +26,7 @@ class CQuestionBlock : public CGameObject {
     protected:
         float startY;
         int itemType;
+        int spawnItemType;
     public:
         CQuestionBlock(float x,float y,int itemType=QBLOCK_ITEM_COIN);
         void Render() override;

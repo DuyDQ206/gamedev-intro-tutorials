@@ -116,7 +116,7 @@ plant.txt
 # =====================================================================
 # 6. QUESTION BLOCKS (type=9) & GOLD BRICKS (type=10)
 # =====================================================================
-# Cum QBlock dau man (0=Coin, 1=Mushroom, 2=RaccoonTail)
+# Cum QBlock dau man (0=Coin, 1=Mushroom, 2=RaccoonTail, 3=1UP)
 9	184	360	0
 9	200	360	0
 9	232	312	0
@@ -126,7 +126,7 @@ plant.txt
 # QBlock tren doan dat nho cao & giua man
 9	664	392	0
 9	712	360	0
-9	1448	136	2
+9	1448	136	3
 9	1480	376	2
 
 # GoldBrick lo lung giua man

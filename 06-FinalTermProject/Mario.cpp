@@ -293,8 +293,11 @@ void CMario::OnCollisionWithGoldBrick(LPCOLLISIONEVENT e) {
 void CMario::OnCollisionWithMushroom(LPCOLLISIONEVENT e) {
 	CMushroom* mushroom = dynamic_cast<CMushroom*>(e->obj);
 	mushroom->Delete();
-	if(mushroom->GetMushroomType()==MUSHROOM_TYPE_RED&&level==MARIO_LEVEL_SMALL) {
-		SetLevel(MARIO_LEVEL_BIG);
+	if(mushroom->GetMushroomType()==MUSHROOM_TYPE_RED) {
+		if(level==MARIO_LEVEL_SMALL) SetLevel(MARIO_LEVEL_BIG);
+	}
+	else if(mushroom->GetMushroomType()==MUSHROOM_TYPE_GREEN) {
+		AddLife(1);
 	}
 }
 
@@ -456,7 +459,7 @@ void CMario::Render()
 	animations->Get(aniId)->Render(x, y);
 	if (isTailWhipping && tailHitBox != NULL) tailHitBox->Render();
 	//RenderBoundingBox();
-	DebugOutTitle(L"Coins: %d	|	Level: %d	|	P: %d%%", coin, level, (int)(pMeter*100));
+	DebugOutTitle(L"Coins: %d	|	Level: %d	|	P: %d%%		| Lives: %d%%"	, coin, level, (int)(pMeter*100),lives);
 }
 
 void CMario::SetState(int state)

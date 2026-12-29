@@ -4,11 +4,13 @@
 #include "Coin.h"
 #include "Mushroom.h"
 #include "RaccoonTail.h"
+#include "Mario.h"
 
 CQuestionBlock::CQuestionBlock(float x,float y,int itemType) :
 CGameObject(x,y) {
     this->startY=y;
     this->itemType=itemType;
+    this->spawnItemType=itemType;
     this->state=QBLOCK_STATE_IDLE;
     this->renderLayer=LAYER_BLOCK;
 }
@@ -28,6 +30,11 @@ void CQuestionBlock::Trigger() {
     else if(itemType==QBLOCK_ITEM_RACCOON_TAIL) {
         scene->AddObject(new CRaccoonTail(x,startY-QBLOCK_BBOX_HEIGHT));
     }
+    else if(itemType==QBLOCK_ITEM_MUSHROOM||itemType==QBLOCK_ITEM_RACCOON_TAIL) {
+        CMario* mario = dynamic_cast<CMario*>(scene->GetPlayer());
+        if(mario!=NULL&&mario->GetLevel()==MARIO_LEVEL_SMALL) spawnItemType = QBLOCK_ITEM_MUSHROOM;
+        else spawnItemType = QBLOCK_ITEM_RACCOON_TAIL;
+    }
 }
 
 void CQuestionBlock::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
@@ -40,7 +47,7 @@ void CQuestionBlock::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
             vy=0;
             state = QBLOCK_STATE_EMPTY;
 
-            if(itemType==QBLOCK_ITEM_MUSHROOM) {
+            if(spawnItemType==QBLOCK_ITEM_MUSHROOM||spawnItemType==QBLOCK_ITEM_1UP) {
                 CPlayScene* scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
                 if(scene==NULL) return;
                 int dir = -1;
@@ -49,7 +56,8 @@ void CQuestionBlock::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
                     scene->GetPlayer()->GetPosition(marioX,marioY);
                     dir = (marioX<x) ? 1 : -1;
                 }
-                scene->AddObject(new CMushroom(x,startY,MUSHROOM_TYPE_RED,dir));
+                int mushroomType = (spawnItemType==QBLOCK_ITEM_1UP) ? MUSHROOM_TYPE_GREEN : MUSHROOM_TYPE_RED;
+                scene->AddObject(new CMushroom(x,startY,mushroomType,dir));
             }
         }
     }

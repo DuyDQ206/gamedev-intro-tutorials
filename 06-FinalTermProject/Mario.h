@@ -158,6 +158,7 @@ class CMario : public CGameObject
 	ULONGLONG untouchable_start;
 	BOOLEAN isOnPlatform;
 	int coin; 
+	int lives;
 	
 	float pMeter;
 	bool isFlying;
@@ -207,6 +208,7 @@ public:
 		untouchable_start = -1;
 		isOnPlatform = false;
 		coin = 0;
+		lives=4;
 
 		pMeter = 0.0f;
 		isFlying = false;
@@ -228,6 +230,8 @@ public:
 
 		renderLayer = LAYER_PLAYER;
 	}
+	int GetLives() const {return lives;}
+	void AddLife(int amount=1) {lives+=amount;}
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
 	void Render();
 	void SetState(int state);

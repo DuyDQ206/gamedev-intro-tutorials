@@ -199,9 +199,9 @@
 2600	14621	100
 2601	14611	100
 
-# TAIL WHIP RIGHT / LEFT (xoay 4 hướng vung đuôi rõ hơn, 75ms/frame = 300ms)
-2700	14701	75	14703	75	14702	75	14704	75
-2701	14701	75	14704	75	14702	75	14703	75
+# TAIL WHIP RIGHT / LEFT (xoay 360 do: chinh dien -> vung duoi ra phia truoc -> quay lung -> quay ve huong cu)
+2700	14701	75	14111	75	14702	75	14121	75
+2701	14701	75	14121	75	14702	75	14111	75
 
 # FLY / SLOW FALL RIGHT / LEFT (vẫy đuôi trên không)
 2800	14417	80	14811	80	14812	80

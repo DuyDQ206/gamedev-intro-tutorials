@@ -6,10 +6,10 @@
 
 #include "debug.h"
 
-#define MARIO_WALKING_SPEED		0.1f
+#define MARIO_WALKING_SPEED		0.12f
 #define MARIO_RUNNING_SPEED		0.2f
 
-#define MARIO_ACCEL_WALK_X	0.0005f
+#define MARIO_ACCEL_WALK_X	0.0007f
 #define MARIO_ACCEL_RUN_X	0.0007f
 
 #define MARIO_JUMP_SPEED_Y		0.5f
@@ -133,7 +133,7 @@
 #define RACCOON_PMETER_CHARGE_RATE 0.001f //increase 
 #define RACCOON_PMETER_DECAY_RATE 0.0007f //decrease
 #define RACCOON_FLY_TIME 4200
-#define RACCOON_FLY_SPEED 0.4f
+#define RACCOON_FLY_SPEED 0.3f
 #define RACCOON_SLOW_FALL_SPEED 0.05f
 #define RACCOON_WAG_DURATION 300 // tail attack time 
 #define RACCOON_PMETER_HOLD_TIME 400

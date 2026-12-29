@@ -54,7 +54,7 @@ void CTailHitBox::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
 }
 
 void CTailHitBox::Render() {
-    RenderBoundingBox();
+    // RenderBoundingBox();
 }
 
 void CTailHitBox::GetBoundingBox(float& l,float& t,float& r,float& b) {

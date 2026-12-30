@@ -165,6 +165,14 @@
     <ClCompile Include="Sprites.cpp" />
     <ClCompile Include="Textures.cpp" />
     <ClCompile Include="Utils.cpp" />
+    <ClCompile Include="Item.cpp" />
+    <ClCompile Include="Mushroom.cpp" />
+    <ClCompile Include="FireFlower.cpp" />
+    <ClCompile Include="Star.cpp" />
+    <ClCompile Include="Leaf.cpp" />
+    <ClCompile Include="BlockCoin.cpp" />
+    <ClCompile Include="QuestionBlock.cpp" />
+    <ClCompile Include="WarpPipe.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Animation.h" />
@@ -190,6 +198,14 @@
     <ClInclude Include="Texture.h" />
     <ClInclude Include="Textures.h" />
     <ClInclude Include="Utils.h" />
+    <ClInclude Include="Item.h" />
+    <ClInclude Include="Mushroom.h" />
+    <ClInclude Include="FireFlower.h" />
+    <ClInclude Include="Star.h" />
+    <ClInclude Include="Leaf.h" />
+    <ClInclude Include="BlockCoin.h" />
+    <ClInclude Include="QuestionBlock.h" />
+    <ClInclude Include="WarpPipe.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

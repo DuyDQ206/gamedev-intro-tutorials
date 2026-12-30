@@ -9,6 +9,8 @@
 #include "Portal.h"
 #include "Coin.h"
 #include "Platform.h"
+#include "QuestionBlock.h"
+#include "WarpPipe.h"
 
 #include "SampleKeyEventHandler.h"
 
@@ -148,6 +150,32 @@ void CPlayScene::_ParseSection_OBJECTS(string line)
 	}
 	break;
 
+	case OBJECT_TYPE_QUESTION_BLOCK:
+	{
+		if (tokens.size() < 4) return;
+		int item_type = atoi(tokens[3].c_str());
+		obj = new CQuestionBlock(x, y, item_type);
+		break;
+	}
+
+	case OBJECT_TYPE_PIPE_TO_POSITION:
+	{
+		if (tokens.size() < 6) return;
+		int length = atoi(tokens[3].c_str());
+		float dest_x = (float)atof(tokens[4].c_str());
+		float dest_y = (float)atof(tokens[5].c_str());
+		obj = new CWarpPipe(x, y, length, dest_x, dest_y);
+		break;
+	}
+
+	case OBJECT_TYPE_PIPE_TO_SCENE:
+	{
+		if (tokens.size() < 5) return;
+		int length = atoi(tokens[3].c_str());
+		int scene_id = atoi(tokens[4].c_str());
+		obj = new CWarpPipe(x, y, length, scene_id);
+		break;
+	}
 
 	default:
 		DebugOut(L"[ERROR] Invalid object type: %d\n", object_type);
@@ -231,12 +259,29 @@ void CPlayScene::Load()
 	DebugOut(L"[INFO] Done loading scene  %s\n", sceneFilePath);
 }
 
+// Insert right after Mario, so it is rendered behind the blocks
+void CPlayScene::AddObject(LPGAMEOBJECT obj)
+{
+	if (objects.empty())
+		objects.push_back(obj);
+	else
+		objects.insert(objects.begin() + 1, obj);
+}
+
 void CPlayScene::Update(DWORD dt)
 {
 	// We know that Mario is the first object in the list hence we won't add him into the colliable object list
 	// TO-DO: This is a "dirty" way, need a more organized way 
 
 	vector<LPGAMEOBJECT> coObjects;
+
+	// pause the scene while Mario is transforming
+	if (player != NULL && ((CMario*)player)->IsTransforming())
+	{
+		player->Update(dt, &coObjects);
+		return;
+	}
+
 	for (size_t i = 1; i < objects.size(); i++)
 	{
 		coObjects.push_back(objects[i]);

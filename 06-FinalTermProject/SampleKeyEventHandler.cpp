@@ -88,7 +88,7 @@ void CSampleKeyHandler::KeyState(BYTE *states)
 	}
 	
 	mario->SetHoldingJump(game->IsKeyDown(DIK_S)!=0);
-	mario->SetHoldingRun(game->IsKeyDown(DIK_A)!=0);
+	mario->SetHoldingRun(game->IsKeyDown(DIK_F)!=0);
 
 	if (game->IsKeyDown(DIK_RIGHT))
 	{

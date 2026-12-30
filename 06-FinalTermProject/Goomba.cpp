@@ -75,7 +75,7 @@ void CGoomba::Render()
 	int aniId = state==GOOMBA_STATE_DIE ? ID_ANI_GOOMBA_DIE : ID_ANI_GOOMBA_WALKING;
 	LPANIMATION ani = CAnimations::GetInstance()->Get(aniId);
 	if(ani!=NULL) ani->Render(x,y);
-	if(sensor!=NULL&&IsAlive()) sensor->RenderBoundingBox();
+	// if(sensor!=NULL&&IsAlive()) sensor->RenderBoundingBox();
 }
 
 void CGoomba::SetState(int state)

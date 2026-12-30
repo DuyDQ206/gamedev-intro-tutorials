@@ -24,16 +24,16 @@ void CQuestionBlock::Trigger() {
     // if current scence is PlayScene then return valid pointer else return NULL;
     CPlayScene* scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
     if(scene==NULL) return;
-    if(itemType==QBLOCK_ITEM_COIN) {
-        scene->AddObject(new CCoin(x,startY-QBLOCK_BBOX_HEIGHT,true));
-    }
-    else if(itemType==QBLOCK_ITEM_RACCOON_TAIL) {
-        scene->AddObject(new CRaccoonTail(x,startY-QBLOCK_BBOX_HEIGHT));
-    }
-    else if(itemType==QBLOCK_ITEM_MUSHROOM||itemType==QBLOCK_ITEM_RACCOON_TAIL) {
+    if(itemType==QBLOCK_ITEM_MUSHROOM||itemType==QBLOCK_ITEM_RACCOON_TAIL) {
         CMario* mario = dynamic_cast<CMario*>(scene->GetPlayer());
         if(mario!=NULL&&mario->GetLevel()==MARIO_LEVEL_SMALL) spawnItemType = QBLOCK_ITEM_MUSHROOM;
         else spawnItemType = QBLOCK_ITEM_RACCOON_TAIL;
+    }
+    else if(spawnItemType==QBLOCK_ITEM_COIN) {
+        scene->AddObject(new CCoin(x,startY-QBLOCK_BBOX_HEIGHT,true));
+    }
+    else if(spawnItemType==QBLOCK_ITEM_RACCOON_TAIL) {
+        scene->AddObject(new CRaccoonTail(x,startY-QBLOCK_BBOX_HEIGHT));
     }
 }
 

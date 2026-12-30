@@ -5,6 +5,7 @@
 #include "Game.h"
 #include "PlayScene.h"
 #include "Mario.h"
+#include <cmath>
 
 CKoopa::CKoopa(float x,float y,bool hasWings,bool isRed) : CEnemy(x,y) {
     this->hasWings = hasWings;
@@ -130,8 +131,15 @@ void CKoopa::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
     if(!UpdateActiveState()) return;
 
     if(state==KOOPA_STATE_PARAKOOPA&&isOnPlatform) {
-        vy = -KOOPA_PARAKOOPA_JUMP_SPEED;
-        isOnPlatform = false;
+        CPlayScene* scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+        if(scene!=NULL&&scene->GetPlayer()!=NULL) {
+            float marioX,marioY;
+            scene->GetPlayer()->GetPosition(marioX,marioY);
+            if(fabsf(marioX-x)<=KOOPA_PARAKOOPA_TRIGGER_DIST) {
+                vy = -KOOPA_PARAKOOPA_JUMP_SPEED;
+                isOnPlatform = false;
+            }
+        }
     }
     if(state==KOOPA_STATE_SHELL_IDLE||state==KOOPA_STATE_SHELL_HELD) {
         if(GetTickCount64()-shellStartTime>=KOOPA_SHELL_TIMEOUT) {

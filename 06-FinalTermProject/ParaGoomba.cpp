@@ -1,4 +1,7 @@
 #include "ParaGoomba.h"
+#include "Game.h"
+#include "PlayScene.h"
+#include <cmath>
 
 CParaGoomba::CParaGoomba(float x,float y) : CGoomba(x,y) {
     this->hasWings = true;
@@ -19,9 +22,17 @@ void CParaGoomba::GetBoundingBox(float& l,float& t,float& r,float& b) {
 }
 void CParaGoomba::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
     if(!UpdateActiveState()) return;
-    if(hasWings&&IsAlive()) {
+    if(hasWings&&IsAlive()&&isOnPlatform) {
+        bool isMarioNear = false;
+        float marioX = x;
         ULONGLONG now = GetTickCount64();
-        if(isOnPlatform) {
+        CPlayScene* scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+        if(scene!=NULL&&scene->GetPlayer()!=NULL) {
+            float marioY;
+            scene->GetPlayer()->GetPosition(marioX,marioY);
+            isMarioNear = (fabsf(marioX-x)<=PARAGOOMBA_JUMP_TRIGGER_DIST);
+        }
+        if(isMarioNear) {
             if(hopCount>=4) {
                 hopCount = 0;
                 walkStartTime = now;
@@ -31,7 +42,8 @@ void CParaGoomba::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
                 hopCount++;
                 isOnPlatform = false;
             }
-            else if(hopCount>0||(now-walkStartTime>=PARAGOOMBA_WALK_TIME)){
+            else if(hopCount>0||(now-walkStartTime>=PARAGOOMBA_WALK_TIME)) {
+                if(hopCount==0) vx = (marioX>=x) ? GOOMBA_WALKING_SPEED : -GOOMBA_WALKING_SPEED;
                 vy = -PARAGOOMBA_HOP_SPEED_Y;
                 hopCount++;
                 isOnPlatform = false;

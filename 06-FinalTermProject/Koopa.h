@@ -20,6 +20,7 @@
 #define KOOPA_STATE_SHELL_IDLE 200
 #define KOOPA_STATE_SHELL_MOVING 300
 #define KOOPA_STATE_KNOCKED 400
+#define KOOPA_STATE_SHELL_HELD 250
 
 #define ID_ANI_KOOPA_WALK 6000
 #define ID_ANI_KOOPA_PARAKOOPA 6001
@@ -45,7 +46,7 @@ protected:
     void GetBoundingBox(float& l,float& t,float& r,float& b) override;
     void Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects=NULL) override;
     void Render() override;
-    int IsCollidable() override {return (isActive&&state!=KOOPA_STATE_KNOCKED) ? 1:0;}
+    int IsCollidable() override {return (isActive&&state!=KOOPA_STATE_KNOCKED&&state!=KOOPA_STATE_SHELL_HELD) ? 1:0;}
     void OnNoCollision(DWORD dt) override;
     void OnCollisionWith(LPCOLLISIONEVENT e) override;
 public:
@@ -56,4 +57,6 @@ public:
     void OnTailHit(float attackerX) override;
     void OnShellHit(float shellX) override;
     void Kick(float kickerX);
+    void Hold();
+    void KickDirection(int dir);
 };

@@ -52,6 +52,21 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 	UpdateRaccoon(dt);
 
 	CCollision::GetInstance()->Process(this, dt, coObjects);
+	if(heldKoopa!=NULL) {
+		if(heldKoopa->IsDeleted()||heldKoopa->GetState()!=KOOPA_STATE_SHELL_HELD) {
+			heldKoopa = NULL;
+		}
+		else if(!isHoldingRun||state==MARIO_STATE_DIE||isPipeWarping) {
+			float heldY = y + ((level==MARIO_LEVEL_SMALL) ? -1.0f : 3.0f);
+			heldKoopa->SetPosition(x+nx*16.0f,heldY);
+			heldKoopa->KickDirection(nx);
+			heldKoopa = NULL;
+		}
+		else {
+			float heldY = y + ((level==MARIO_LEVEL_SMALL) ? -1.0 : 3.0f);
+			heldKoopa->SetPosition(x+nx*13.0f,heldY);
+		}
+	}
 	if(isTailWhipping) {
 		ULONGLONG now = GetTickCount64();
 		if(now>=tailWhipEndTime) {
@@ -159,6 +174,10 @@ void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
 
 void CMario::TakeDamage() {
 	if(untouchable!=0) return;
+	if(heldKoopa!=NULL) {
+		heldKoopa->SetState(KOOPA_STATE_SHELL_IDLE);
+		heldKoopa = NULL;
+	}
 	if(level==MARIO_LEVEL_RACCOON) {
 		level = MARIO_LEVEL_BIG;
 		isFlying = false;
@@ -178,8 +197,14 @@ void CMario::TakeDamage() {
 void CMario::OnCollisionWithKoopa(LPCOLLISIONEVENT e) {
 	CKoopa* koopa = dynamic_cast<CKoopa*>(e->obj);
 	if(!koopa->IsAlive()) return;
+	if(koopa==heldKoopa) return;
 
 	if(koopa->GetState()==KOOPA_STATE_SHELL_IDLE) {
+		if(isHoldingRun&&heldKoopa==NULL&&!isSitting&&e->ny==0) {
+			heldKoopa = koopa;
+			koopa->Hold();
+			return;
+		}
 		koopa->Kick(x);
 		if(e->ny<0) vy = -MARIO_JUMP_DEFLECT_SPEED;
 		return;
@@ -470,7 +495,7 @@ void CMario::SetState(int state)
 	switch (state)
 	{
 	case MARIO_STATE_TAIL_WHIP:
-		if(level==MARIO_LEVEL_RACCOON&&!isSitting&&!isTailWhipping) {
+		if(level==MARIO_LEVEL_RACCOON&&!isSitting&&!isTailWhipping&&heldKoopa==NULL) {
 			isTailWhipping = true;
 			tailWhipEndTime = GetTickCount64() + RACCOON_WHIP_DURATION;
 			int whipAniId = (nx>=0) ? ID_ANI_MARIO_RACCOON_WHIP_RIGHT : ID_ANI_MARIO_RACCOON_WHIP_LEFT;

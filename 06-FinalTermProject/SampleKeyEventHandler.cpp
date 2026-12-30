@@ -83,10 +83,12 @@ void CSampleKeyHandler::KeyState(BYTE *states)
 	
 	if(mario->IsPipeWarping()) {
 		mario->SetHoldingJump(false);
+		mario->SetHoldingRun(false);
 		return;
 	}
 	
 	mario->SetHoldingJump(game->IsKeyDown(DIK_S)!=0);
+	mario->SetHoldingRun(game->IsKeyDown(DIK_A)!=0);
 
 	if (game->IsKeyDown(DIK_RIGHT))
 	{

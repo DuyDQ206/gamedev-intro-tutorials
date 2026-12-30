@@ -39,9 +39,11 @@ void CKoopa::SetState(int state) {
     int prevState = this->state;
     CGameObject::SetState(state);
     bool wasShell = (prevState==KOOPA_STATE_SHELL_IDLE
+                    ||prevState==KOOPA_STATE_SHELL_HELD
                     ||prevState==KOOPA_STATE_SHELL_MOVING
                     ||prevState==KOOPA_STATE_KNOCKED);
     bool isShell = (state==KOOPA_STATE_SHELL_IDLE
+                    ||state==KOOPA_STATE_SHELL_HELD
                     ||state==KOOPA_STATE_SHELL_MOVING
                     ||state==KOOPA_STATE_KNOCKED);
     float dyOffset = (KOOPA_BBOX_HEIGHT-KOOPA_BBOX_HEIGHT_SHELL)/2.0f;
@@ -52,15 +54,23 @@ void CKoopa::SetState(int state) {
         case KOOPA_STATE_PARAKOOPA:
         case KOOPA_STATE_WALKING:
             ay = KOOPA_GRAVITY;
+            renderLayer = LAYER_ENEMY;
             vx = (vx>0) ? KOOPA_WALKING_SPEED : -KOOPA_WALKING_SPEED;
             break;
         case KOOPA_STATE_SHELL_IDLE:
             vx = vy = 0;
             ay = KOOPA_GRAVITY;
+            renderLayer = LAYER_ENEMY;
             shellStartTime = GetTickCount64();
+            break;
+        case KOOPA_STATE_SHELL_HELD:
+            vx = vy = 0;
+            ay = 0;
+            renderLayer = LAYER_PLAYER + 1;
             break;
         case KOOPA_STATE_SHELL_MOVING:
             ay = KOOPA_GRAVITY;
+            renderLayer = LAYER_ENEMY;
             wallBounceCount = 0;
             break;
         case KOOPA_STATE_KNOCKED:
@@ -123,10 +133,11 @@ void CKoopa::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
         vy = -KOOPA_PARAKOOPA_JUMP_SPEED;
         isOnPlatform = false;
     }
-    if(state==KOOPA_STATE_SHELL_IDLE) {
+    if(state==KOOPA_STATE_SHELL_IDLE||state==KOOPA_STATE_SHELL_HELD) {
         if(GetTickCount64()-shellStartTime>=KOOPA_SHELL_TIMEOUT) {
             SetState(KOOPA_STATE_WALKING);
         }
+        if(state==KOOPA_STATE_SHELL_HELD) return;
     }
 
     vy += ay*dt;
@@ -143,7 +154,7 @@ void CKoopa::Render() {
     int aniShellIdle = isRed ? ID_ANI_KOOPA_RED_SHELL_IDLE : ID_ANI_KOOPA_SHELL_IDLE;
     int aniShellSpin = isRed ? ID_ANI_KOOPA_RED_SHELL_SPIN : ID_ANI_KOOPA_SHELL_SPIN;
     if(state==KOOPA_STATE_PARAKOOPA) aniId = ID_ANI_KOOPA_PARAKOOPA;
-    else if(state==KOOPA_STATE_SHELL_IDLE) {
+    else if(state==KOOPA_STATE_SHELL_IDLE||state==KOOPA_STATE_SHELL_HELD) {
         ULONGLONG elapsed = GetTickCount64() - shellStartTime;
         aniId = (elapsed>=KOOPA_SHELL_WARN_TIME) ? aniShellSpin : aniShellIdle;
     }
@@ -187,4 +198,15 @@ void CKoopa::OnShellHit(float shellX) {
     if(!IsAlive()) return;
     vx = (x>=shellX) ? KOOPA_KNOCKED_SPEED_X : -KOOPA_KNOCKED_SPEED_X;
     SetState(KOOPA_STATE_KNOCKED);
+}
+
+void CKoopa::Hold() {
+    if(state!=KOOPA_STATE_KNOCKED) return;
+    SetState(KOOPA_STATE_SHELL_HELD);
+}
+
+void CKoopa::KickDirection(int dir) {
+    if(state!=KOOPA_STATE_SHELL_IDLE&&state!=KOOPA_STATE_SHELL_HELD) return;
+    vx = (dir>=0) ? KOOPA_SHELL_SPEED : -KOOPA_SHELL_SPEED;
+    SetState(KOOPA_STATE_SHELL_MOVING);
 }

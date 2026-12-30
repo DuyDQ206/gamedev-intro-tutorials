@@ -145,6 +145,7 @@
 
 class CTailHitBox;
 class CPipe;
+class CKoopa;
 
 class CMario : public CGameObject
 {
@@ -172,6 +173,9 @@ class CMario : public CGameObject
 	CTailHitBox* tailHitBox;
 	
 	bool isManualUntouchable = false;
+
+	bool isHoldingRun;
+	CKoopa* heldKoopa;
 
 	void UpdateRaccoon(DWORD dt);
 
@@ -228,8 +232,12 @@ public:
 		targetWarpPipe = NULL;
 		isManualUntouchable = false;
 
+		isHoldingRun = false;
+		heldKoopa = NULL;
+
 		renderLayer = LAYER_PLAYER;
 	}
+	void SetHoldingRun(bool holding) {isHoldingRun=holding;}
 	int GetLives() const {return lives;}
 	void AddLife(int amount=1) {lives+=amount;}
 	void Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects);

@@ -579,7 +579,7 @@ void CMario::SetState(int state)
 
 	case MARIO_STATE_IDLE:
 		ax = 0.0f;
-		vx = 0.0f;
+		if(isOnPlatform) vx = 0.0f;
 		break;
 
 	case MARIO_STATE_DIE:

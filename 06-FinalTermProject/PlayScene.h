@@ -35,7 +35,7 @@ protected:
 	bool isInUnderground = false;
 	float undergroundMinX = 2048.0f;
 	float undergroundMaxX = 2464.0f;
-	float undergroundCamY = 386.0f;
+	float undergroundCamY = 514.0f;
 
 	
 public: 

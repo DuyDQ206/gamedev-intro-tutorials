@@ -8,12 +8,16 @@
 
 class CWarpPipe;
 class CItem;
+class CQuestionBlock;
 
 #define MARIO_WALKING_SPEED		0.1f
 #define MARIO_RUNNING_SPEED		0.2f
 
 #define MARIO_ACCEL_WALK_X	0.0005f
 #define MARIO_ACCEL_RUN_X	0.0007f
+
+#define MARIO_FRICTION_X	0.0004f		// slow down when no key is pressed
+#define MARIO_BRAKE_X		0.0008f		// slow down when turning back
 
 #define MARIO_JUMP_SPEED_Y		0.5f
 #define MARIO_JUMP_RUN_SPEED_Y	0.6f
@@ -97,6 +101,13 @@ class CItem;
 #define ID_ANI_MARIO_TAIL_SLOW_FALL_RIGHT 7100
 #define ID_ANI_MARIO_TAIL_SLOW_FALL_LEFT 7101
 
+// Tail attack, side views are the IDLE animations
+#define ID_ANI_MARIO_TAIL_SPIN_FRONT 7200
+#define ID_ANI_MARIO_TAIL_SPIN_BACK 7201
+
+#define ID_ANI_MARIO_TAIL_FLY_RIGHT 7300
+#define ID_ANI_MARIO_TAIL_FLY_LEFT 7301
+
 #pragma endregion
 
 #define GROUND_Y 160.0f
@@ -140,6 +151,22 @@ class CItem;
 #define MARIO_SMOKE_FRAMES 4
 #define MARIO_SMOKE_OFFSET_Y 7
 
+// Tail attack: turn around once, the tail hits the front side then the back side
+#define MARIO_SPIN_FRAME_TIME 70
+#define MARIO_SPIN_FRAMES 4
+#define MARIO_SPIN_TIME (MARIO_SPIN_FRAME_TIME * MARIO_SPIN_FRAMES)
+#define MARIO_TAIL_LENGTH 12
+#define MARIO_TAIL_HEIGHT 10
+
+// P-meter: filled by running at full speed on the ground
+#define MARIO_P_METER_MAX 1000.0f			// time to fill (ms)
+#define MARIO_P_METER_DRAIN_RATE 0.33f
+#define MARIO_P_METER_STEPS 7				// for display
+
+#define MARIO_FLY_TIME 4000
+#define MARIO_FLY_SPEED 0.09f
+#define MARIO_WAG_TIME 250				// go up during this time after each press of the jump key
+
 #define MARIO_PIPE_ENTER_RANGE 8		// max distance to the pipe center
 
 class CMario : public CGameObject
@@ -167,6 +194,13 @@ class CMario : public CGameObject
 
 	bool isJumpKeyHeld;
 
+	int spin_time;				// tail attack, time left (ms)
+
+	float p_meter;
+	bool isFlying;
+	int fly_time;				// time left (ms)
+	int wag_time;				// time left (ms)
+
 	CWarpPipe* pipe;			// pipe under Mario, NULL if none
 
 	void OnCollisionWithGoomba(LPCOLLISIONEVENT e);
@@ -175,6 +209,13 @@ class CMario : public CGameObject
 	void OnCollisionWithQuestionBlock(LPCOLLISIONEVENT e);
 	void OnCollisionWithItem(LPCOLLISIONEVENT e);
 	void OnCollisionWithPipe(LPCOLLISIONEVENT e);
+
+	void HitQuestionBlock(CQuestionBlock* block, int item_nx);
+
+	void UpdateTailAttack(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
+	void UpdatePMeter(DWORD dt);
+	void UpdateFlying(DWORD dt);
+	void StopTailActions() { spin_time = 0; isFlying = false; wag_time = 0; }
 
 	void TakeItem(CItem* item);
 	void TransformTo(int l);		// change level with effect
@@ -186,6 +227,10 @@ class CMario : public CGameObject
 	void TakeOverlappingItems(vector<LPGAMEOBJECT>* coObjects);
 
 	bool IsFallingSlowly() { return level == MARIO_LEVEL_TAIL && isJumpKeyHeld && !isOnPlatform && vy > 0 && state != MARIO_STATE_DIE; }
+
+	void UpdateVx(DWORD dt);
+	bool IsRunning() { return abs(vx) > MARIO_WALKING_SPEED; }
+	bool IsBraking() { return vx * ax < 0; }
 
 	int GetAniIdBig();
 	int GetAniIdSmall();
@@ -212,6 +257,9 @@ public:
 		invincible_start = 0;
 		pipe = NULL;
 		isJumpKeyHeld = false;
+		p_meter = 0;
+		fly_time = 0;
+		StopTailActions();
 		pipe_state = MARIO_PIPE_STATE_NONE;
 		pipe_target_y = 0;
 		isTransforming = false;
@@ -234,6 +282,8 @@ public:
 
 	void SetLevel(int l);
 	void SetJumpKeyHeld(bool held) { isJumpKeyHeld = held; }
+	void StartTailAttack();
+	bool IsFlying() { return isFlying; }
 	void StartUntouchable() { untouchable = 1; untouchable_start = GetTickCount64(); }
 	void StartInvincible() { invincible = 1; invincible_start = GetTickCount64(); }
 

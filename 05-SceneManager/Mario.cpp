@@ -32,11 +32,9 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 	}
 
 	vy += ay * dt;
-	vx += ax * dt;
+	UpdateVx(dt);
 
 	if (IsFallingSlowly() && vy > MARIO_SLOW_FALL_SPEED) vy = MARIO_SLOW_FALL_SPEED;
-
-	if (abs(vx) > abs(maxVx)) vx = maxVx;
 
 	// reset untouchable timer if untouchable time has passed
 	if ( GetTickCount64() - untouchable_start > MARIO_UNTOUCHABLE_TIME) 
@@ -52,9 +50,127 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 
 	pipe = NULL;	// set again in OnCollisionWithPipe
 
+	if (level != MARIO_LEVEL_TAIL) StopTailActions();
+	UpdateTailAttack(dt, coObjects);
+	UpdateFlying(dt);
+
 	CCollision::GetInstance()->Process(this, dt, coObjects);
 
+	if (isOnPlatform) isFlying = false;
+	UpdatePMeter(dt);
+
+	// top of the sky
+	if (y < -SCENE_SKY_HEIGHT)
+	{
+		y = -SCENE_SKY_HEIGHT;
+		if (vy < 0) vy = 0;
+	}
+
 	TakeOverlappingItems(coObjects);
+}
+
+// Speed up, slow down or brake depending on the pressed keys
+void CMario::UpdateVx(DWORD dt)
+{
+	float speed = abs(vx);
+	float dir = vx > 0 ? 1.0f : -1.0f;
+
+	if (IsBraking())
+	{
+		vx = dir * max(speed - MARIO_BRAKE_X * dt, 0.0f);
+	}
+	else if (ax == 0)
+	{
+		// keep moving in the air
+		if (isOnPlatform) vx = dir * max(speed - MARIO_FRICTION_X * dt, 0.0f);
+	}
+	else if (speed > abs(maxVx))	// from running to walking
+	{
+		vx = dir * max(speed - MARIO_FRICTION_X * dt, abs(maxVx));
+	}
+	else
+	{
+		vx += ax * dt;
+		if (abs(vx) > abs(maxVx)) vx = maxVx;
+	}
+}
+
+void CMario::StartTailAttack()
+{
+	if (level != MARIO_LEVEL_TAIL || state == MARIO_STATE_DIE || isSitting || spin_time > 0) return;
+	spin_time = MARIO_SPIN_TIME;
+}
+
+// Kill enemies and hit question blocks touched by the tail
+void CMario::UpdateTailAttack(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
+{
+	if (spin_time <= 0) return;
+
+	// see GetAniIdTail: the tail is in front of Mario in frame 0, behind in frame 2
+	int frame = (MARIO_SPIN_TIME - spin_time) / MARIO_SPIN_FRAME_TIME;
+	spin_time -= dt;
+	if (frame % 2 != 0) return;
+
+	int dir = frame == 0 ? nx : -nx;
+
+	float tl = dir > 0 ? x : x - MARIO_BIG_BBOX_WIDTH / 2 - MARIO_TAIL_LENGTH;
+	float tr = tl + MARIO_BIG_BBOX_WIDTH / 2 + MARIO_TAIL_LENGTH;
+	float tt = y;
+	float tb = y + MARIO_TAIL_HEIGHT;
+
+	// blocks: check the middle of the tail only, to hit one block at a time
+	float px = x + dir * (MARIO_BIG_BBOX_WIDTH + MARIO_TAIL_LENGTH) / 2;
+	float py = y + MARIO_TAIL_HEIGHT / 2;
+
+	for (size_t i = 0; i < coObjects->size(); i++)
+	{
+		LPGAMEOBJECT obj = coObjects->at(i);
+		if (obj->IsDeleted()) continue;
+
+		float l, t, r, b;
+		obj->GetBoundingBox(l, t, r, b);
+
+		if (CGoomba* goomba = dynamic_cast<CGoomba*>(obj))
+		{
+			if (goomba->GetState() != GOOMBA_STATE_DIE && tl < r && tr > l && tt < b && tb > t)
+				goomba->SetState(GOOMBA_STATE_DIE);
+		}
+		else if (CQuestionBlock* block = dynamic_cast<CQuestionBlock*>(obj))
+		{
+			if (px >= l && px <= r && py >= t && py <= b)
+				HitQuestionBlock(block, dir);
+		}
+	}
+}
+
+void CMario::UpdatePMeter(DWORD dt)
+{
+	if (isFlying || !isOnPlatform) return;		// unchanged in the air
+
+	if (abs(vx) >= MARIO_RUNNING_SPEED)
+		p_meter = min(p_meter + dt, MARIO_P_METER_MAX);
+	else
+		p_meter = max(p_meter - MARIO_P_METER_DRAIN_RATE * dt, 0.0f);
+}
+
+void CMario::UpdateFlying(DWORD dt)
+{
+	if (!isFlying) return;
+
+	fly_time -= dt;
+	if (fly_time <= 0)
+	{
+		isFlying = false;
+		wag_time = 0;
+		p_meter = 0;
+		return;
+	}
+
+	if (wag_time > 0)
+	{
+		wag_time -= dt;
+		vy = min(vy, -MARIO_FLY_SPEED);
+	}
 }
 
 void CMario::OnNoCollision(DWORD dt)
@@ -153,7 +269,12 @@ void CMario::OnCollisionWithQuestionBlock(LPCOLLISIONEVENT e)
 
 	float bx, by;
 	block->GetPosition(bx, by);
-	block->Hit(bx >= x ? 1 : -1);
+	HitQuestionBlock(block, bx >= x ? 1 : -1);
+}
+
+void CMario::HitQuestionBlock(CQuestionBlock* block, int item_nx)
+{
+	block->Hit(item_nx);
 
 	LPGAMEOBJECT item = block->TakeItem();
 	if (item == NULL) return;
@@ -246,6 +367,8 @@ bool CMario::EnterPipe()
 	if (abs(x - px) > MARIO_PIPE_ENTER_RANGE) return false;
 
 	SetState(MARIO_STATE_IDLE);
+	StopTailActions();
+	vx = 0;
 	vy = 0;
 	x = px;
 
@@ -327,7 +450,7 @@ int CMario::GetAniIdSmall()
 	int aniId = -1;
 	if (!isOnPlatform)
 	{
-		if (abs(ax) == MARIO_ACCEL_RUN_X)
+		if (IsRunning())
 		{
 			if (nx >= 0)
 				aniId = ID_ANI_MARIO_SMALL_JUMP_RUN_RIGHT;
@@ -356,24 +479,12 @@ int CMario::GetAniIdSmall()
 				if (nx > 0) aniId = ID_ANI_MARIO_SMALL_IDLE_RIGHT;
 				else aniId = ID_ANI_MARIO_SMALL_IDLE_LEFT;
 			}
-			else if (vx > 0)
-			{
-				if (ax < 0)
-					aniId = ID_ANI_MARIO_SMALL_BRACE_RIGHT;
-				else if (ax == MARIO_ACCEL_RUN_X)
-					aniId = ID_ANI_MARIO_SMALL_RUNNING_RIGHT;
-				else if (ax == MARIO_ACCEL_WALK_X)
-					aniId = ID_ANI_MARIO_SMALL_WALKING_RIGHT;
-			}
-			else // vx < 0
-			{
-				if (ax > 0)
-					aniId = ID_ANI_MARIO_SMALL_BRACE_LEFT;
-				else if (ax == -MARIO_ACCEL_RUN_X)
-					aniId = ID_ANI_MARIO_SMALL_RUNNING_LEFT;
-				else if (ax == -MARIO_ACCEL_WALK_X)
-					aniId = ID_ANI_MARIO_SMALL_WALKING_LEFT;
-			}
+			else if (IsBraking())	// face the new direction while still sliding
+				aniId = nx > 0 ? ID_ANI_MARIO_SMALL_BRACE_RIGHT : ID_ANI_MARIO_SMALL_BRACE_LEFT;
+			else if (IsRunning())
+				aniId = vx > 0 ? ID_ANI_MARIO_SMALL_RUNNING_RIGHT : ID_ANI_MARIO_SMALL_RUNNING_LEFT;
+			else
+				aniId = vx > 0 ? ID_ANI_MARIO_SMALL_WALKING_RIGHT : ID_ANI_MARIO_SMALL_WALKING_LEFT;
 
 	if (aniId == -1) aniId = ID_ANI_MARIO_SMALL_IDLE_RIGHT;
 
@@ -389,7 +500,7 @@ int CMario::GetAniIdBig()
 	int aniId = -1;
 	if (!isOnPlatform)
 	{
-		if (abs(ax) == MARIO_ACCEL_RUN_X)
+		if (IsRunning())
 		{
 			if (nx >= 0)
 				aniId = ID_ANI_MARIO_JUMP_RUN_RIGHT;
@@ -418,24 +529,12 @@ int CMario::GetAniIdBig()
 				if (nx > 0) aniId = ID_ANI_MARIO_IDLE_RIGHT;
 				else aniId = ID_ANI_MARIO_IDLE_LEFT;
 			}
-			else if (vx > 0)
-			{
-				if (ax < 0)
-					aniId = ID_ANI_MARIO_BRACE_RIGHT;
-				else if (ax == MARIO_ACCEL_RUN_X)
-					aniId = ID_ANI_MARIO_RUNNING_RIGHT;
-				else if (ax == MARIO_ACCEL_WALK_X)
-					aniId = ID_ANI_MARIO_WALKING_RIGHT;
-			}
-			else // vx < 0
-			{
-				if (ax > 0)
-					aniId = ID_ANI_MARIO_BRACE_LEFT;
-				else if (ax == -MARIO_ACCEL_RUN_X)
-					aniId = ID_ANI_MARIO_RUNNING_LEFT;
-				else if (ax == -MARIO_ACCEL_WALK_X)
-					aniId = ID_ANI_MARIO_WALKING_LEFT;
-			}
+			else if (IsBraking())	// face the new direction while still sliding
+				aniId = nx > 0 ? ID_ANI_MARIO_BRACE_RIGHT : ID_ANI_MARIO_BRACE_LEFT;
+			else if (IsRunning())
+				aniId = vx > 0 ? ID_ANI_MARIO_RUNNING_RIGHT : ID_ANI_MARIO_RUNNING_LEFT;
+			else
+				aniId = vx > 0 ? ID_ANI_MARIO_WALKING_RIGHT : ID_ANI_MARIO_WALKING_LEFT;
 
 	if (aniId == -1) aniId = ID_ANI_MARIO_IDLE_RIGHT;
 
@@ -447,6 +546,24 @@ int CMario::GetAniIdBig()
 //
 int CMario::GetAniIdTail()
 {
+	if (spin_time > 0)
+	{
+		switch ((MARIO_SPIN_TIME - spin_time) / MARIO_SPIN_FRAME_TIME)
+		{
+		case 0: return (nx >= 0 ? ID_ANI_MARIO_IDLE_LEFT : ID_ANI_MARIO_IDLE_RIGHT) + ID_ANI_MARIO_TAIL_OFFSET;
+		case 1: return ID_ANI_MARIO_TAIL_SPIN_BACK;
+		case 2: return (nx >= 0 ? ID_ANI_MARIO_IDLE_RIGHT : ID_ANI_MARIO_IDLE_LEFT) + ID_ANI_MARIO_TAIL_OFFSET;
+		default: return ID_ANI_MARIO_TAIL_SPIN_FRONT;
+		}
+	}
+
+	if (isFlying)
+	{
+		if (wag_time > 0 || IsFallingSlowly())
+			return nx >= 0 ? ID_ANI_MARIO_TAIL_FLY_RIGHT : ID_ANI_MARIO_TAIL_FLY_LEFT;
+		return (nx >= 0 ? ID_ANI_MARIO_JUMP_RUN_RIGHT : ID_ANI_MARIO_JUMP_RUN_LEFT) + ID_ANI_MARIO_TAIL_OFFSET;
+	}
+
 	if (IsFallingSlowly())
 		return nx >= 0 ? ID_ANI_MARIO_TAIL_SLOW_FALL_RIGHT : ID_ANI_MARIO_TAIL_SLOW_FALL_LEFT;
 
@@ -556,7 +673,12 @@ void CMario::Render()
 
 	//RenderBoundingBox();
 	
-	DebugOutTitle(invincible ? L"Coins: %d - STAR" : L"Coins: %d", coin);
+	wchar_t meter[MARIO_P_METER_STEPS + 1];
+	int steps = (int)(p_meter * MARIO_P_METER_STEPS / MARIO_P_METER_MAX);
+	for (int i = 0; i < MARIO_P_METER_STEPS; i++) meter[i] = i < steps ? L'>' : L'-';
+	meter[MARIO_P_METER_STEPS] = 0;
+
+	DebugOutTitle(L"Coins: %d   P [%s]%s%s", coin, meter, isFlying ? L" FLY" : L"", invincible ? L" STAR" : L"");
 }
 
 void CMario::SetState(int state)
@@ -598,11 +720,26 @@ void CMario::SetState(int state)
 				vy = -MARIO_JUMP_RUN_SPEED_Y;
 			else
 				vy = -MARIO_JUMP_SPEED_Y;
+
+			isOnPlatform = false;
+			if (level == MARIO_LEVEL_TAIL && p_meter >= MARIO_P_METER_MAX)
+			{
+				isFlying = true;
+				fly_time = MARIO_FLY_TIME;
+				wag_time = 0;
+			}
+		}
+		else if (isFlying)
+		{
+			wag_time = MARIO_WAG_TIME;
 		}
 		break;
 
 	case MARIO_STATE_RELEASE_JUMP:
-		if (vy < 0) vy += MARIO_JUMP_SPEED_Y / 2;
+		if (isFlying)
+			vy = max(vy, -MARIO_FLY_SPEED);
+		else if (vy < 0)
+			vy += MARIO_JUMP_SPEED_Y / 2;
 		break;
 
 	case MARIO_STATE_SIT:
@@ -610,7 +747,9 @@ void CMario::SetState(int state)
 		{
 			state = MARIO_STATE_IDLE;
 			isSitting = true;
+			spin_time = 0;
 			vx = 0; vy = 0.0f;
+			ax = 0;
 			y +=MARIO_SIT_HEIGHT_ADJUST;
 		}
 		break;
@@ -625,11 +764,11 @@ void CMario::SetState(int state)
 		break;
 
 	case MARIO_STATE_IDLE:
-		ax = 0.0f;
-		vx = 0.0f;
+		ax = 0.0f;		// friction will stop Mario, see UpdateVx
 		break;
 
 	case MARIO_STATE_DIE:
+		StopTailActions();
 		vy = -MARIO_JUMP_DEFLECT_SPEED;
 		vx = 0;
 		ax = 0;

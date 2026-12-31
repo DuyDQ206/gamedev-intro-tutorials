@@ -9,6 +9,9 @@
 //#include "Koopas.h"
 
 
+// How far the camera can go up when Mario is flying
+#define SCENE_SKY_HEIGHT 240.0f
+
 class CPlayScene: public CScene
 {
 protected: 

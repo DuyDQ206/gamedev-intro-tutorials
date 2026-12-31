@@ -3,6 +3,8 @@
 # Keys: LEFT/RIGHT = move, A = run, S = jump, DOWN = sit / enter pipe
 #       1 = small Mario, 2 = big Mario, 3 = fire Mario, 4 = tail Mario
 #       hold S while falling = fall slowly (tail Mario only)
+#       press A = tail attack (tail Mario only)
+#       run until P is full (window title), jump, then keep pressing S = fly (tail Mario only)
 
 # list of object assets to load in this scene
 [ASSETS]
@@ -25,7 +27,7 @@ pipe.txt
 0	24	100
 
 # GROUND
-5	0	180	16	16	51	20001	20001	20001
+5	0	180	16	16	76	20001	20001	20001
 
 # LEFT & RIGHT WALLS
 1	0	164
@@ -34,12 +36,54 @@ pipe.txt
 1	0	116
 1	0	100
 1	0	84
-1	800	164
-1	800	148
-1	800	132
-1	800	116
-1	800	100
-1	800	84
+1	0	68
+1	0	52
+1	0	36
+1	0	20
+1	0	4
+1	0	-12
+1	0	-28
+1	0	-44
+1	0	-60
+1	0	-76
+1	0	-92
+1	0	-108
+1	0	-124
+1	0	-140
+1	0	-156
+1	0	-172
+1	0	-188
+1	0	-204
+1	0	-220
+1	0	-236
+1	0	-252
+1	1200	164
+1	1200	148
+1	1200	132
+1	1200	116
+1	1200	100
+1	1200	84
+1	1200	68
+1	1200	52
+1	1200	36
+1	1200	20
+1	1200	4
+1	1200	-12
+1	1200	-28
+1	1200	-44
+1	1200	-60
+1	1200	-76
+1	1200	-92
+1	1200	-108
+1	1200	-124
+1	1200	-140
+1	1200	-156
+1	1200	-172
+1	1200	-188
+1	1200	-204
+1	1200	-220
+1	1200	-236
+1	1200	-252
 
 # QUESTION BLOCKS: 2 coins, mushroom, fire flower, leaf, star
 6	64	124	0
@@ -64,6 +108,15 @@ pipe.txt
 4	584	140
 4	600	140
 4	616	140
+
+# QUESTION BLOCK on the ground, for tail attack
+6	540	164	0
+
+# COINS in the sky, above the runway for flying (after pipe 4)
+4	1000	-60
+4	1020	-60
+4	1040	-60
+4	1060	-60
 
 # PIPE 3: to pipe 1
 7	680	148	2	288	120

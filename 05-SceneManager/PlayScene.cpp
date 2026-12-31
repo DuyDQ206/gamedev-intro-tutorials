@@ -305,7 +305,15 @@ void CPlayScene::Update(DWORD dt)
 
 	if (cx < 0) cx = 0;
 
-	CGame::GetInstance()->SetCamPos(cx, 0.0f /*cy*/);
+	// Go up only when Mario flies, then follow him until he is back near the ground
+	float old_cx, old_cy;
+	game->GetCamPos(old_cx, old_cy);
+
+	if (!((CMario*)player)->IsFlying() && old_cy >= 0) cy = 0;
+	if (cy > 0) cy = 0;
+	if (cy < -SCENE_SKY_HEIGHT) cy = -SCENE_SKY_HEIGHT;
+
+	game->SetCamPos(cx, cy);
 
 	PurgeDeletedObjects();
 }

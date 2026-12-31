@@ -118,12 +118,12 @@ void CMario::UpdateTailAttack(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 
 	float tl = dir > 0 ? x : x - MARIO_BIG_BBOX_WIDTH / 2 - MARIO_TAIL_LENGTH;
 	float tr = tl + MARIO_BIG_BBOX_WIDTH / 2 + MARIO_TAIL_LENGTH;
-	float tt = y;
-	float tb = y + MARIO_TAIL_HEIGHT;
+	float tb = y + MARIO_BIG_BBOX_HEIGHT / 2;
+	float tt = tb - MARIO_TAIL_HEIGHT;
 
 	// blocks: check the middle of the tail only, to hit one block at a time
 	float px = x + dir * (MARIO_BIG_BBOX_WIDTH + MARIO_TAIL_LENGTH) / 2;
-	float py = y + MARIO_TAIL_HEIGHT / 2;
+	float py = (tt + tb) / 2;
 
 	for (size_t i = 0; i < coObjects->size(); i++)
 	{

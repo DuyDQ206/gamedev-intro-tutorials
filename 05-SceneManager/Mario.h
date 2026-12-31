@@ -151,8 +151,8 @@ class CQuestionBlock;
 #define MARIO_SPIN_FRAME_TIME 70
 #define MARIO_SPIN_FRAMES 4
 #define MARIO_SPIN_TIME (MARIO_SPIN_FRAME_TIME * MARIO_SPIN_FRAMES)
-#define MARIO_TAIL_LENGTH 12
-#define MARIO_TAIL_HEIGHT 10
+#define MARIO_TAIL_LENGTH 18			// from the side of Mario
+#define MARIO_TAIL_HEIGHT 18			// from his feet
 
 // P-meter: filled by running at full speed on the ground
 #define MARIO_P_METER_MAX 1000.0f			// time to fill (ms)

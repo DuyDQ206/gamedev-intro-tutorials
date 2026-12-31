@@ -14,7 +14,7 @@ void CAnimation::Add(int spriteId, DWORD time)
 	frames.push_back(frame);
 }
 
-void CAnimation::Render(float x, float y, D3DXCOLOR color)
+void CAnimation::Render(float x, float y, D3DXCOLOR color, bool flipY)
 {
 	ULONGLONG now = GetTickCount64();
 	if (currentFrame == -1)
@@ -34,6 +34,6 @@ void CAnimation::Render(float x, float y, D3DXCOLOR color)
 
 	}
 
-	frames[currentFrame]->GetSprite()->Draw(x, y, color);
+	frames[currentFrame]->GetSprite()->Draw(x, y, color, flipY);
 }
 

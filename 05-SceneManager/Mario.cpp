@@ -9,7 +9,6 @@
 #include "Portal.h"
 #include "QuestionBlock.h"
 #include "Mushroom.h"
-#include "FireFlower.h"
 #include "Star.h"
 #include "Leaf.h"
 #include "WarpPipe.h"
@@ -136,8 +135,7 @@ void CMario::UpdateTailAttack(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 
 		if (CGoomba* goomba = dynamic_cast<CGoomba*>(obj))
 		{
-			if (goomba->GetState() != GOOMBA_STATE_DIE && tl < r && tr > l && tt < b && tb > t)
-				goomba->SetState(GOOMBA_STATE_DIE);
+			if (tl < r && tr > l && tt < b && tb > t) goomba->Knock(dir);
 		}
 		else if (CQuestionBlock* block = dynamic_cast<CQuestionBlock*>(obj))
 		{
@@ -225,40 +223,36 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
 {
 	CGoomba* goomba = dynamic_cast<CGoomba*>(e->obj);
+	if (!goomba->IsAlive()) return;
 
 	// star: kill from any direction
 	if (invincible)
 	{
-		if (goomba->GetState() != GOOMBA_STATE_DIE)
-			goomba->SetState(GOOMBA_STATE_DIE);
+		float gx, gy;
+		goomba->GetPosition(gx, gy);
+		goomba->Knock(gx >= x ? 1 : -1);
 		return;
 	}
 
-	// jump on top >> kill Goomba and deflect a bit 
+	// jump on top >> stomp Goomba and deflect a bit 
 	if (e->ny < 0)
 	{
-		if (goomba->GetState() != GOOMBA_STATE_DIE)
-		{
-			goomba->SetState(GOOMBA_STATE_DIE);
-			vy = -MARIO_JUMP_DEFLECT_SPEED;
-		}
+		goomba->Stomp();
+		vy = -MARIO_JUMP_DEFLECT_SPEED;
 	}
 	else // hit by Goomba
 	{
 		if (untouchable == 0)
 		{
-			if (goomba->GetState() != GOOMBA_STATE_DIE)
+			if (level > MARIO_LEVEL_SMALL)
 			{
-				if (level > MARIO_LEVEL_SMALL)
-				{
-					level = MARIO_LEVEL_SMALL;
-					StartUntouchable();
-				}
-				else
-				{
-					DebugOut(L">>> Mario DIE >>> \n");
-					SetState(MARIO_STATE_DIE);
-				}
+				level = MARIO_LEVEL_SMALL;
+				StartUntouchable();
+			}
+			else
+			{
+				DebugOut(L">>> Mario DIE >>> \n");
+				SetState(MARIO_STATE_DIE);
 			}
 		}
 	}
@@ -333,10 +327,6 @@ void CMario::TakeItem(CItem* item)
 	else if (dynamic_cast<CMushroom*>(item))
 	{
 		if (level == MARIO_LEVEL_SMALL) TransformTo(MARIO_LEVEL_BIG);
-	}
-	else if (dynamic_cast<CFireFlower*>(item))
-	{
-		TransformTo(MARIO_LEVEL_FIRE);
 	}
 	else if (dynamic_cast<CLeaf*>(item))
 	{
@@ -605,7 +595,6 @@ int CMario::GetSpriteIdFront()
 {
 	switch (level)
 	{
-	case MARIO_LEVEL_FIRE: return ID_SPRITE_MARIO_FIRE_FRONT;
 	case MARIO_LEVEL_TAIL: return ID_SPRITE_MARIO_TAIL_FRONT;
 	case MARIO_LEVEL_BIG: return ID_SPRITE_MARIO_BIG_FRONT;
 	}
@@ -616,14 +605,13 @@ int CMario::GetAniIdByLevel(int l)
 {
 	switch (l)
 	{
-	case MARIO_LEVEL_FIRE: return GetAniIdBig() + ID_ANI_MARIO_FIRE_OFFSET;
 	case MARIO_LEVEL_TAIL: return GetAniIdTail();
 	case MARIO_LEVEL_BIG: return GetAniIdBig();
 	}
 	return GetAniIdSmall();
 }
 
-// Big, fire: flash between old and new form. Tail: puff of smoke
+// Big: flash between old and new form. Tail: puff of smoke
 void CMario::RenderTransform()
 {
 	CAnimations* animations = CAnimations::GetInstance();
@@ -653,10 +641,7 @@ void CMario::RenderTransform()
 	}
 	else
 	{
-		D3DXCOLOR color = GetRenderColor();
-		if (level == MARIO_LEVEL_FIRE)
-			color = step % 4 == 1 ? D3DXCOLOR(1.0f, 0.9f, 0.2f, 1.0f) : D3DXCOLOR(1.0f, 0.5f, 0.3f, 1.0f);	// yellow, orange
-		animations->Get(GetAniIdByLevel(level))->Render(x, y, color);
+		animations->Get(GetAniIdByLevel(level))->Render(x, y, GetRenderColor());
 	}
 }
 

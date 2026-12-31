@@ -4,7 +4,6 @@
 
 #include "BlockCoin.h"
 #include "Mushroom.h"
-#include "FireFlower.h"
 #include "Star.h"
 #include "Leaf.h"
 
@@ -87,7 +86,6 @@ LPGAMEOBJECT CQuestionBlock::CreateItem()
 	{
 	case ITEM_TYPE_COIN: return new CBlockCoin(x, y - QUESTION_BLOCK_BBOX_HEIGHT);
 	case ITEM_TYPE_MUSHROOM: return new CMushroom(x, y, item_nx);
-	case ITEM_TYPE_FIRE_FLOWER: return new CFireFlower(x, y);
 	case ITEM_TYPE_STAR: return new CStar(x, y, item_nx);
 	case ITEM_TYPE_LEAF: return new CLeaf(x, y);
 	}

@@ -1,7 +1,7 @@
 # TEST SCENE for question blocks, items and warp pipes
 #
 # Keys: LEFT/RIGHT = move, A = run, S = jump, DOWN = sit / enter pipe
-#       1 = small Mario, 2 = big Mario, 3 = fire Mario, 4 = tail Mario
+#       1 = small Mario, 2 = big Mario, 3 = tail Mario
 #       hold S while falling = fall slowly (tail Mario only)
 #       press A = tail attack (tail Mario only)
 #       run until P is full (window title), jump, then hold S = fly (tail Mario only)
@@ -18,9 +18,10 @@ pipe.txt
 #
 [OBJECTS]
 # type	x	y	extra_settings per object type
-# 6 = Question block	: x	y	item (0 = coin, 1 = mushroom, 2 = fire flower, 3 = star, 4 = leaf)
+# 6 = Question block	: x	y	item (0 = coin, 1 = mushroom, 2 = leaf, 3 = star)
 # 7 = Pipe to position	: x	y	length	dest_x	dest_y
 # 8 = Pipe to scene	: x	y	length	scene_id
+# 11 = Goomba with wings	: x	y
 # See OBJECT_TYPE constants in AssetIDs.h
 
 # MARIO (must be the first object)
@@ -85,12 +86,11 @@ pipe.txt
 1	1200	-236
 1	1200	-252
 
-# QUESTION BLOCKS: 2 coins, mushroom, fire flower, leaf, star
+# QUESTION BLOCKS: 2 coins, mushroom, leaf, star
 6	64	124	0
 6	80	124	0
 6	128	124	1
-6	176	124	2
-6	200	124	4
+6	200	124	2
 6	224	124	3
 
 # PIPE 1: to pipe 3
@@ -100,6 +100,10 @@ pipe.txt
 2	360	160
 2	400	160
 2	440	160
+
+# GOOMBAS with wings
+11	640	160
+11	1100	160
 
 # PIPE 2: to the start
 7	480	132	3	24	100

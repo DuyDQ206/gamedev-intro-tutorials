@@ -12,7 +12,7 @@ pipe.txt
 [OBJECTS]
 # type	x	y	extra_settings per object type
 # type: 0 = Mario , 1 = Brick, 2 = Goomba, 3 = Koopas
-# 6 = Question block	: x	y	item (0 = coin, 1 = mushroom, 2 = fire flower, 3 = star, 4 = leaf)
+# 6 = Question block	: x	y	item (0 = coin, 1 = mushroom, 2 = leaf, 3 = star)
 # 7 = Pipe to position	: x	y	length	dest_x	dest_y
 # 8 = Pipe to scene	: x	y	length	scene_id
 # See OBJECT_TYPE constants in AssetIDs.h

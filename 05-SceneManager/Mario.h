@@ -90,12 +90,9 @@ class CQuestionBlock;
 // Front view, used in pipes
 #define ID_SPRITE_MARIO_SMALL_FRONT 12131
 #define ID_SPRITE_MARIO_BIG_FRONT 11131
-#define ID_SPRITE_MARIO_FIRE_FRONT 14131
 #define ID_SPRITE_MARIO_TAIL_FRONT 17131
 
-// FIRE, TAIL: animation id = id of big Mario + offset
-#define ID_ANI_MARIO_FIRE_OFFSET 2000
-
+// TAIL: animation id = id of big Mario + offset
 #define ID_ANI_MARIO_TAIL_OFFSET 6000
 
 #define ID_ANI_MARIO_TAIL_SLOW_FALL_RIGHT 7100
@@ -117,8 +114,7 @@ class CQuestionBlock;
 
 #define	MARIO_LEVEL_SMALL	1
 #define	MARIO_LEVEL_BIG		2
-#define	MARIO_LEVEL_FIRE	3
-#define	MARIO_LEVEL_TAIL	4
+#define	MARIO_LEVEL_TAIL	3
 
 #define MARIO_BIG_BBOX_WIDTH  14
 #define MARIO_BIG_BBOX_HEIGHT 24

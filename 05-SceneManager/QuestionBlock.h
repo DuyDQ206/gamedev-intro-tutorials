@@ -17,9 +17,8 @@
 // What is inside the block
 #define ITEM_TYPE_COIN 0
 #define ITEM_TYPE_MUSHROOM 1
-#define ITEM_TYPE_FIRE_FLOWER 2
+#define ITEM_TYPE_LEAF 2
 #define ITEM_TYPE_STAR 3
-#define ITEM_TYPE_LEAF 4
 
 // Question block: gives one item, then becomes a used block
 class CQuestionBlock : public CGameObject

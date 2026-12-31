@@ -32,7 +32,7 @@ CSprite::CSprite(int id, int left, int top, int right, int bottom, LPTEXTURE tex
 	D3DXMatrixScaling(&this->matScaling, (FLOAT)spriteWidth, (FLOAT)spriteHeight, 1.0f);
 }
 
-void CSprite::Draw(float x, float y, D3DXCOLOR color)
+void CSprite::Draw(float x, float y, D3DXCOLOR color, bool flipY)
 {
 	CGame* g = CGame::GetInstance();
 	float cx, cy;
@@ -51,7 +51,14 @@ void CSprite::Draw(float x, float y, D3DXCOLOR color)
 	this->sprite.matWorld = (this->matScaling * matTranslation);
 	this->sprite.ColorModulate = color;
 
-	g->GetSpriteHandler()->DrawSpritesImmediate(&sprite, 1, 0, 0);
+	D3DX10_SPRITE drawn = this->sprite;
+	if (flipY)
+	{
+		drawn.TexCoord.y += drawn.TexSize.y;
+		drawn.TexSize.y = -drawn.TexSize.y;
+	}
+
+	g->GetSpriteHandler()->DrawSpritesImmediate(&drawn, 1, 0, 0);
 }
 
 void CSprite::DrawAbove(float x, float y, float clip_y, D3DXCOLOR color)

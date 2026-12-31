@@ -52,7 +52,8 @@ void CGoomba::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 	vy += ay * dt;
 	vx += ax * dt;
 
-	if ( (state==GOOMBA_STATE_DIE) && (GetTickCount64() - die_start > GOOMBA_DIE_TIMEOUT) )
+	if ( (state==GOOMBA_STATE_DIE && GetTickCount64() - die_start > GOOMBA_DIE_TIMEOUT) ||
+		(state==GOOMBA_STATE_KNOCKED && GetTickCount64() - die_start > GOOMBA_KNOCKED_TIMEOUT) )
 	{
 		isDeleted = true;
 		return;
@@ -65,6 +66,12 @@ void CGoomba::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 
 void CGoomba::Render()
 {
+	if (state == GOOMBA_STATE_KNOCKED)
+	{
+		CAnimations::GetInstance()->Get(ID_ANI_GOOMBA_KNOCKED)->Render(x, y, D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f), true);
+		return;
+	}
+
 	int aniId = ID_ANI_GOOMBA_WALKING;
 	if (state == GOOMBA_STATE_DIE) 
 	{
@@ -72,7 +79,7 @@ void CGoomba::Render()
 	}
 
 	CAnimations::GetInstance()->Get(aniId)->Render(x,y);
-	RenderBoundingBox();
+	//RenderBoundingBox();
 }
 
 void CGoomba::SetState(int state)
@@ -87,8 +94,26 @@ void CGoomba::SetState(int state)
 			vy = 0;
 			ay = 0; 
 			break;
+		case GOOMBA_STATE_KNOCKED:
+			die_start = GetTickCount64();
+			vy = -GOOMBA_KNOCKED_SPEED_Y;
+			ay = GOOMBA_GRAVITY;
+			break;
 		case GOOMBA_STATE_WALKING: 
 			vx = -GOOMBA_WALKING_SPEED;
 			break;
 	}
+}
+
+void CGoomba::Stomp()
+{
+	if (IsAlive()) SetState(GOOMBA_STATE_DIE);
+}
+
+void CGoomba::Knock(int dir)
+{
+	if (!IsAlive()) return;
+
+	SetState(GOOMBA_STATE_KNOCKED);
+	vx = dir * GOOMBA_KNOCKED_SPEED_X;
 }

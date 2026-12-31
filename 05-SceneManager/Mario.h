@@ -10,19 +10,19 @@ class CWarpPipe;
 class CItem;
 class CQuestionBlock;
 
-#define MARIO_WALKING_SPEED		0.1f
+#define MARIO_WALKING_SPEED		0.12f
 #define MARIO_RUNNING_SPEED		0.2f
 
-#define MARIO_ACCEL_WALK_X	0.0005f
+#define MARIO_ACCEL_WALK_X	0.0007f
 #define MARIO_ACCEL_RUN_X	0.0007f
 
 #define MARIO_FRICTION_X	0.0004f		// slow down when no key is pressed
 #define MARIO_BRAKE_X		0.0008f		// slow down when turning back
 
-#define MARIO_JUMP_SPEED_Y		0.5f
+#define MARIO_JUMP_SPEED_Y		0.52f
 #define MARIO_JUMP_RUN_SPEED_Y	0.6f
 
-#define MARIO_GRAVITY			0.002f
+#define MARIO_GRAVITY			0.0016f
 
 #define MARIO_JUMP_DEFLECT_SPEED  0.4f
 
@@ -164,8 +164,8 @@ class CQuestionBlock;
 #define MARIO_P_METER_STEPS 7				// for display
 
 #define MARIO_FLY_TIME 4000
-#define MARIO_FLY_SPEED 0.09f
-#define MARIO_WAG_TIME 250				// go up during this time after each press of the jump key
+#define MARIO_FLY_SPEED 0.3f
+#define MARIO_WAG_TIME 300				// time between two pushes when holding the jump key
 
 #define MARIO_PIPE_ENTER_RANGE 8		// max distance to the pipe center
 
@@ -215,6 +215,7 @@ class CMario : public CGameObject
 	void UpdateTailAttack(DWORD dt, vector<LPGAMEOBJECT>* coObjects);
 	void UpdatePMeter(DWORD dt);
 	void UpdateFlying(DWORD dt);
+	void WagTail();
 	void StopTailActions() { spin_time = 0; isFlying = false; wag_time = 0; }
 
 	void TakeItem(CItem* item);
@@ -226,7 +227,7 @@ class CMario : public CGameObject
 	void RenderTransform();
 	void TakeOverlappingItems(vector<LPGAMEOBJECT>* coObjects);
 
-	bool IsFallingSlowly() { return level == MARIO_LEVEL_TAIL && isJumpKeyHeld && !isOnPlatform && vy > 0 && state != MARIO_STATE_DIE; }
+	bool IsFallingSlowly() { return level == MARIO_LEVEL_TAIL && (isJumpKeyHeld || wag_time > 0) && !isOnPlatform && vy > 0 && state != MARIO_STATE_DIE; }
 
 	void UpdateVx(DWORD dt);
 	bool IsRunning() { return abs(vx) > MARIO_WALKING_SPEED; }

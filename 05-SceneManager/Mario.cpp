@@ -56,7 +56,11 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 
 	CCollision::GetInstance()->Process(this, dt, coObjects);
 
-	if (isOnPlatform) isFlying = false;
+	if (isOnPlatform)
+	{
+		isFlying = false;
+		wag_time = 0;
+	}
 	UpdatePMeter(dt);
 
 	// top of the sky
@@ -153,8 +157,22 @@ void CMario::UpdatePMeter(DWORD dt)
 		p_meter = max(p_meter - MARIO_P_METER_DRAIN_RATE * dt, 0.0f);
 }
 
+// Flying: push Mario up. Otherwise: slow down the fall
+void CMario::WagTail()
+{
+	if (isFlying)
+		vy = -MARIO_FLY_SPEED;
+	else if (vy > 0)
+		vy = MARIO_SLOW_FALL_SPEED;
+	else
+		return;
+
+	wag_time = MARIO_WAG_TIME;
+}
+
 void CMario::UpdateFlying(DWORD dt)
 {
+	if (wag_time > 0) wag_time -= dt;
 	if (!isFlying) return;
 
 	fly_time -= dt;
@@ -166,11 +184,8 @@ void CMario::UpdateFlying(DWORD dt)
 		return;
 	}
 
-	if (wag_time > 0)
-	{
-		wag_time -= dt;
-		vy = min(vy, -MARIO_FLY_SPEED);
-	}
+	// keep going up while the jump key is held
+	if (isJumpKeyHeld && vy > 0 && wag_time <= 0) WagTail();
 }
 
 void CMario::OnNoCollision(DWORD dt)
@@ -716,7 +731,7 @@ void CMario::SetState(int state)
 		if (isSitting) break;
 		if (isOnPlatform)
 		{
-			if (abs(this->vx) == MARIO_RUNNING_SPEED)
+			if (abs(this->vx) >= MARIO_RUNNING_SPEED * 0.95f)
 				vy = -MARIO_JUMP_RUN_SPEED_Y;
 			else
 				vy = -MARIO_JUMP_SPEED_Y;
@@ -729,17 +744,14 @@ void CMario::SetState(int state)
 				wag_time = 0;
 			}
 		}
-		else if (isFlying)
+		else if (level == MARIO_LEVEL_TAIL)
 		{
-			wag_time = MARIO_WAG_TIME;
+			WagTail();
 		}
 		break;
 
 	case MARIO_STATE_RELEASE_JUMP:
-		if (isFlying)
-			vy = max(vy, -MARIO_FLY_SPEED);
-		else if (vy < 0)
-			vy += MARIO_JUMP_SPEED_Y / 2;
+		if (!isFlying && vy < 0) vy += MARIO_JUMP_SPEED_Y / 2;
 		break;
 
 	case MARIO_STATE_SIT:

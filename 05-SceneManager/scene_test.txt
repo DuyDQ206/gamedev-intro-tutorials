@@ -4,7 +4,7 @@
 #       1 = small Mario, 2 = big Mario, 3 = fire Mario, 4 = tail Mario
 #       hold S while falling = fall slowly (tail Mario only)
 #       press A = tail attack (tail Mario only)
-#       run until P is full (window title), jump, then keep pressing S = fly (tail Mario only)
+#       run until P is full (window title), jump, then hold S = fly (tail Mario only)
 
 # list of object assets to load in this scene
 [ASSETS]

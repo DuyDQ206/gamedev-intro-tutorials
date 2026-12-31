@@ -20,6 +20,7 @@
 #include "Pipe.h"
 #include "PlayScene.h"
 #include "GoalBox.h"
+#include "PSwitch.h"
 
 void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 {
@@ -52,19 +53,44 @@ void CMario::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 	UpdateRaccoon(dt);
 
 	CCollision::GetInstance()->Process(this, dt, coObjects);
+	if(isHoldingRun&&heldKoopa==NULL&&!isSitting&&state!=MARIO_STATE_DIE&&coObjects!=NULL) {
+		for(size_t i=0;i<coObjects->size();i++) {
+			CKoopa* k = dynamic_cast<CKoopa*>(coObjects->at(i));
+			if(k==NULL||k->GetState()!=KOOPA_STATE_SHELL_IDLE) continue;
+			float kx,ky;
+			k->GetPosition(kx,ky);
+			if(abs(kx-x)<=20.0f&&abs(ky-y)<=14.0f) {
+				heldKoopa = k;
+				k->Hold();
+				break;
+			}
+		}
+	}
 	if(heldKoopa!=NULL) {
+		float heldY = y + (level==MARIO_LEVEL_SMALL ? -3.0f : 3.0f);
 		if(heldKoopa->IsDeleted()||heldKoopa->GetState()!=KOOPA_STATE_SHELL_HELD) {
 			heldKoopa = NULL;
 		}
 		else if(!isHoldingRun||state==MARIO_STATE_DIE||isPipeWarping) {
-			float heldY = y + ((level==MARIO_LEVEL_SMALL) ? -1.0f : 3.0f);
-			heldKoopa->SetPosition(x+nx*16.0f,heldY);
+			heldKoopa->SetPosition(x+nx*13.0f,heldY);
 			heldKoopa->KickDirection(nx);
+			lastKickedKoopa = heldKoopa;
+			kickIgnoreEndTime = GetTickCount64() + 150;
 			heldKoopa = NULL;
 		}
 		else {
-			float heldY = y + ((level==MARIO_LEVEL_SMALL) ? -1.0 : 3.0f);
 			heldKoopa->SetPosition(x+nx*13.0f,heldY);
+			if(coObjects!=NULL) {
+				float kL,kT,kR,kB;
+				heldKoopa->GetBoundingBox(kL,kT,kR,kB);
+				for(size_t i=0;i<coObjects->size();i++) {
+					CEnemy* enemy = dynamic_cast<CEnemy*>(coObjects->at(i));
+					if(enemy==NULL||enemy==heldKoopa||!enemy->IsAlive()) continue;
+					float eL,eT,eR,eB;
+					enemy->GetBoundingBox(eL,eT,eR,eB);
+					if(!(kR<eL||kL>eR||kB<eT||kT>eB)) enemy->OnShellHit(x);
+				}
+			}
 		}
 	}
 	if(isTailWhipping) {
@@ -136,6 +162,9 @@ void CMario::OnCollisionWith(LPCOLLISIONEVENT e)
 		vx = 0.0f;
 		ax = 0.0f;
 	}
+	else if(CPSwitch* pSwitch = dynamic_cast<CPSwitch*>(e->obj)) {
+		if(e->ny<0) pSwitch->Press();
+	}
 }
 
 void CMario::OnCollisionWithGoomba(LPCOLLISIONEVENT e)
@@ -199,8 +228,9 @@ void CMario::OnCollisionWithKoopa(LPCOLLISIONEVENT e) {
 	if(!koopa->IsAlive()) return;
 	if(koopa==heldKoopa) return;
 
+	if(koopa==lastKickedKoopa&&GetTickCount64()<kickIgnoreEndTime) return;
 	if(koopa->GetState()==KOOPA_STATE_SHELL_IDLE) {
-		if(isHoldingRun&&heldKoopa==NULL&&!isSitting&&e->ny==0) {
+		if(isHoldingRun&&heldKoopa==NULL&&!isSitting) {
 			heldKoopa = koopa;
 			koopa->Hold();
 			return;
@@ -484,7 +514,7 @@ void CMario::Render()
 	animations->Get(aniId)->Render(x, y);
 	if (isTailWhipping && tailHitBox != NULL) tailHitBox->Render();
 	//RenderBoundingBox();
-	DebugOutTitle(L"Coins: %d	|	Level: %d	|	P: %d%%		| Lives: %d%%"	, coin, level, (int)(pMeter*100),lives);
+	DebugOutTitle(L"Coins: %d	|	Level: %d	|	P: %d%%		| Lives: %d"	, coin, level, (int)(pMeter*100),lives);
 }
 
 void CMario::SetState(int state)

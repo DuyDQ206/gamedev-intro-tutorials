@@ -176,6 +176,8 @@ class CMario : public CGameObject
 
 	bool isHoldingRun;
 	CKoopa* heldKoopa;
+	CKoopa* lastKickedKoopa;
+	ULONGLONG kickIgnoreEndTime;
 
 	void UpdateRaccoon(DWORD dt);
 
@@ -234,6 +236,8 @@ public:
 
 		isHoldingRun = false;
 		heldKoopa = NULL;
+		lastKickedKoopa = NULL;
+		kickIgnoreEndTime = 0;
 
 		renderLayer = LAYER_PLAYER;
 	}

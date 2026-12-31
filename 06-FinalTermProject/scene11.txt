@@ -148,7 +148,8 @@ plant.txt
 10	1992	376
 10	2008	376
 10	2024	376
-10	2040	376
+# Vien gach ngoai cung ben phai hang tren cung chua P-Switch (contentType=1)
+10	2040	376	1
 # Cum GoldBrick nho ben phai kim tu thap
 10	2104	408
 10	2104	392

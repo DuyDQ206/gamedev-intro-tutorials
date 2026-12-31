@@ -38,7 +38,7 @@ void CTailHitBox::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
             }
         }
         else if(CGoldBrick* gb = dynamic_cast<CGoldBrick*>(obj)) {
-            gb->Break();
+            gb->Hit(true);
         }
         else if(CEnemy* enemy = dynamic_cast<CEnemy*>(obj)) {
             if(enemy->IsAlive()) {

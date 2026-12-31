@@ -32,7 +32,7 @@
 #define ID_ANI_KOOPA_RED_SHELL_IDLE 6012
 #define ID_ANI_KOOPA_RED_SHELL_SPIN 6013
 
-#define KOOPA_MAX_WALL_BOUNCES 2
+#define KOOPA_MAX_WALL_BOUNCES 4
 
 class CKoopa : public CEnemy {
 protected:
@@ -44,7 +44,6 @@ protected:
     int wallBounceCount;
 
     void OnActivated() override;
-    void GetBoundingBox(float& l,float& t,float& r,float& b) override;
     void Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects=NULL) override;
     void Render() override;
     int IsCollidable() override {return (isActive&&state!=KOOPA_STATE_KNOCKED&&state!=KOOPA_STATE_SHELL_HELD) ? 1:0;}
@@ -52,6 +51,7 @@ protected:
     void OnCollisionWith(LPCOLLISIONEVENT e) override;
 public:
     CKoopa(float x,float y,bool hasWings=false,bool isRed=false);
+    void GetBoundingBox(float& l,float& t,float& r,float& b) override;
     void SetState(int state) override;
     bool IsAlive() const override {return state!=KOOPA_STATE_KNOCKED;}
     void OnStomped() override;

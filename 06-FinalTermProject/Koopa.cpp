@@ -152,7 +152,7 @@ void CKoopa::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
     CCollision::GetInstance()->Process(this,dt,coObjects);
     if(state==KOOPA_STATE_SHELL_MOVING&&wallBounceCount>=KOOPA_MAX_WALL_BOUNCES) {
         wallBounceCount = 0;
-        SetState(KOOPA_STATE_WALKING);
+        Delete();
     }
     if(state==KOOPA_STATE_WALKING) UpdateEdgeSensor(dt,coObjects,KOOPA_BBOX_WIDTH,KOOPA_BBOX_HEIGHT);
 }

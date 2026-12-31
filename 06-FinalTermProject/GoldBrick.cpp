@@ -2,6 +2,7 @@
 #include "BrickDebris.h"
 #include "Game.h"
 #include "PlayScene.h"
+#include "PSwitch.h"
 
 CGoldBrick::CGoldBrick(float x,float y,int contentType) : CGameObject(x,y) {
     this->contentType = contentType;
@@ -12,9 +13,13 @@ CGoldBrick::CGoldBrick(float x,float y,int contentType) : CGameObject(x,y) {
 
 void CGoldBrick::Hit(bool canBreak) {
     if(state!=GOLDBRICK_STATE_IDLE) return;
-    if(canBreak) {
-        Break();
+    if(contentType==GOLDBRICK_CONTENT_PSWITCH) {
+        state = GOLDBRICK_STATE_EMPTY;
+        CPlayScene* scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
+        if(scene!=NULL) scene->AddObject(new CPSwitch(x,startY-GOLDBRICK_BBOX_HEIGHT));
+        return;
     }
+    if(canBreak) Break();
     else {
         state = GOLDBRICK_STATE_BOUNCE;
         vy = -GOLDBRICK_BOUNCE_SPEED;
@@ -61,6 +66,11 @@ void CGoldBrick::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
 }
 
 void CGoldBrick::Render() {
+    if(state==GOLDBRICK_STATE_EMPTY) {
+        LPSPRITE s = CSprites::GetInstance()->Get(ID_SPRITE_GOLDBRICK_EMPTY);
+        if(s!=NULL) s->Draw(x,y);
+        return;
+    }
     int aniId = state==GOLDBRICK_STATE_COIN ? ID_ANI_COIN : ID_ANI_GOLDBRICK;
     LPANIMATION ani = CAnimations::GetInstance()->Get(aniId);
     if(ani!=NULL) ani->Render(x,y);

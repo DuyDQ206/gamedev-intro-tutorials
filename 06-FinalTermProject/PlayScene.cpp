@@ -515,3 +515,12 @@ void CPlayScene::PurgeDeletedObjects()
 		std::remove_if(objects.begin(), objects.end(), CPlayScene::IsGameObjectDeleted),
 		objects.end());
 }
+
+void CPlayScene::SetGoldBrickCoinMode(bool toCoin) {
+	for(size_t i=0;i<objects.size();i++) {
+		CGoldBrick* gb = dynamic_cast<CGoldBrick*>(objects[i]);
+		if(gb==NULL||gb->IsDeleted()) continue;
+		if(toCoin) gb->TransformToCoin();
+		else gb->RevertFromCoin();
+	}
+}

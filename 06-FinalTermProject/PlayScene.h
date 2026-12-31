@@ -57,6 +57,8 @@ public:
 	void SetUnderground(bool isInUnderground) {this->isInUnderground=isInUnderground;}
 	bool IsInUnderground() const {return isInUnderground;} 
 	CPipe* FindWarpPipeForMario(int requiredWarpType);
+
+	void SetGoldBrickCoinMode(bool toCoin);
 };
 
 typedef CPlayScene* LPPLAYSCENE;

@@ -354,6 +354,9 @@ void CPlayScene::Update(DWORD dt)
 	// Update camera to follow mario
 	float cx, cy;
 	player->GetPosition(cx, cy);
+	if(cx<8.0f) cx = 8.0f;
+	if(cx>mapWidth-8.0f) cx = mapWidth-8.0f;
+	player->SetPosition(cx,cy);
 
 	float marioY = cy;
 	if(!isInUnderground&&!isSummaryShown&&marioY>mapHeight+32.0f) {

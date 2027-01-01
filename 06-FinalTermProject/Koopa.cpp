@@ -209,7 +209,7 @@ void CKoopa::OnShellHit(float shellX) {
 }
 
 void CKoopa::Hold() {
-    if(state!=KOOPA_STATE_KNOCKED) return;
+    if(state!=KOOPA_STATE_SHELL_IDLE) return;
     SetState(KOOPA_STATE_SHELL_HELD);
 }
 

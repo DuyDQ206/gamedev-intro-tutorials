@@ -29,7 +29,7 @@ void CQuestionBlock::Trigger() {
         if(mario!=NULL&&mario->GetLevel()==MARIO_LEVEL_SMALL) spawnItemType = QBLOCK_ITEM_MUSHROOM;
         else spawnItemType = QBLOCK_ITEM_RACCOON_TAIL;
     }
-    else if(spawnItemType==QBLOCK_ITEM_COIN) {
+    if(spawnItemType==QBLOCK_ITEM_COIN) {
         scene->AddObject(new CCoin(x,startY-QBLOCK_BBOX_HEIGHT,true));
     }
     else if(spawnItemType==QBLOCK_ITEM_RACCOON_TAIL) {

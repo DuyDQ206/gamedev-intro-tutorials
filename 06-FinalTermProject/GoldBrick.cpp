@@ -32,10 +32,10 @@ void CGoldBrick::Break() {
     CPlayScene* scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
     if(scene!=NULL) {
         // generate 4 piece of brick exploding, 2 fly higher(-0.28) and 2 fly lower(-0.18)
-        scene->AddObject(new CBrickDebris(x-4.0f,y-4.0f,-0.07f,-0.028f));
-        scene->AddObject(new CBrickDebris(x+4.0f,y-4.0f,0.07f,-0.028f));
-        scene->AddObject(new CBrickDebris(x-4.0f,y+4.0f,-0.05f,-0.018f));
-        scene->AddObject(new CBrickDebris(x+4.0f,y+4.0f,0.05f,-0.018f));
+        scene->AddObject(new CBrickDebris(x-4.0f,y-4.0f,-0.07f,-0.28f));
+        scene->AddObject(new CBrickDebris(x+4.0f,y-4.0f,0.07f,-0.28f));
+        scene->AddObject(new CBrickDebris(x-4.0f,y+4.0f,-0.05f,-0.18f));
+        scene->AddObject(new CBrickDebris(x+4.0f,y+4.0f,0.05f,-0.18f));
     }
     Delete();
 }

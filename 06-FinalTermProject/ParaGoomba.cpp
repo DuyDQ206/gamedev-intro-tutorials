@@ -9,6 +9,7 @@ CParaGoomba::CParaGoomba(float x,float y) : CGoomba(x,y) {
     this->hopCount = 0;
     this->walkStartTime = 0;
     this->turnAtEdge = false;
+    this->wasMarioNear = false;
 }
 void CParaGoomba::GetBoundingBox(float& l,float& t,float& r,float& b) {
     if(!hasWings) {
@@ -22,7 +23,7 @@ void CParaGoomba::GetBoundingBox(float& l,float& t,float& r,float& b) {
 }
 void CParaGoomba::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
     if(!UpdateActiveState()) return;
-    if(hasWings&&IsAlive()&&isOnPlatform) {
+    if(hasWings&&IsAlive()) {
         bool isMarioNear = false;
         float marioX = x;
         ULONGLONG now = GetTickCount64();
@@ -32,8 +33,15 @@ void CParaGoomba::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
             scene->GetPlayer()->GetPosition(marioX,marioY);
             isMarioNear = (fabsf(marioX-x)<=PARAGOOMBA_JUMP_TRIGGER_DIST);
         }
-        if(isMarioNear) {
-            if(hopCount>=4) {
+        if(isMarioNear&&isOnPlatform) {
+            if(!wasMarioNear) {
+                vx = marioX>=x ? GOOMBA_WALKING_SPEED : -GOOMBA_WALKING_SPEED;
+                vy = -PARAGOOMBA_HIGH_JUMP_SPEED;
+                hopCount = 0;
+                walkStartTime = now;
+                isOnPlatform = false;
+            }
+            else if(hopCount>=4) {
                 hopCount = 0;
                 walkStartTime = now;
             }
@@ -48,6 +56,7 @@ void CParaGoomba::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
                 hopCount++;
                 isOnPlatform = false;
             }
+            wasMarioNear = isMarioNear;
         }
     }
     CGoomba::Update(dt,coObjects);
@@ -78,14 +87,8 @@ void CParaGoomba::OnCollisionWith(LPCOLLISIONEVENT e) {
 }
 void CParaGoomba::OnStomped(){
     if(!IsAlive()) return;
-    if(hasWings) {
-        hasWings = false;
-        y += (PARAGOOMBA_BBOX_HEIGHT-GOOMBA_BBOX_HEIGHT)/2.0f;
-        vy = 0;
-    }
-    else {
-        CGoomba::OnStomped();
-    }
+    hasWings = false;
+    CGoomba::OnStomped();
 }
 void CParaGoomba::OnTailHit(float attackerX) {
     hasWings = false;

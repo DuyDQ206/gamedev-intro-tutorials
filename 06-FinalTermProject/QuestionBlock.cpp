@@ -26,10 +26,14 @@ void CQuestionBlock::Trigger() {
     if(scene==NULL) return;
     if(itemType==QBLOCK_ITEM_MUSHROOM||itemType==QBLOCK_ITEM_RACCOON_TAIL) {
         CMario* mario = dynamic_cast<CMario*>(scene->GetPlayer());
-        if(mario!=NULL&&mario->GetLevel()==MARIO_LEVEL_SMALL) spawnItemType = QBLOCK_ITEM_MUSHROOM;
-        else spawnItemType = QBLOCK_ITEM_RACCOON_TAIL;
+        if(mario!=NULL) {
+            int marioLevel = mario->GetLevel();
+            if(marioLevel==MARIO_LEVEL_SMALL) spawnItemType = QBLOCK_ITEM_MUSHROOM;
+            else if(marioLevel==MARIO_LEVEL_BIG) spawnItemType = QBLOCK_ITEM_RACCOON_TAIL;
+            else spawnItemType = QBLOCK_ITEM_1UP;
+        }
     }
-    else if(spawnItemType==QBLOCK_ITEM_COIN) {
+    if(spawnItemType==QBLOCK_ITEM_COIN) {
         scene->AddObject(new CCoin(x,startY-QBLOCK_BBOX_HEIGHT,true));
     }
     else if(spawnItemType==QBLOCK_ITEM_RACCOON_TAIL) {

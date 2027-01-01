@@ -7,9 +7,9 @@
 #define ID_ANI_PARAGOOMBA_FLY 5003
 
 #define PARAGOOMBA_WALK_TIME 800
-#define PARAGOOMBA_HOP_SPEED_Y 0.20f
-#define PARAGOOMBA_HIGH_JUMP_SPEED 0.38f
-#define PARAGOOMBA_JUMP_TRIGGER_DIST 140.0f
+#define PARAGOOMBA_HOP_SPEED_Y 0.18f
+#define PARAGOOMBA_HIGH_JUMP_SPEED 0.42f
+#define PARAGOOMBA_JUMP_TRIGGER_DIST 160.0f
 
 class CParaGoomba : public CGoomba {
 protected:
@@ -17,6 +17,7 @@ protected:
     bool isOnPlatform;
     int hopCount;
     ULONGLONG walkStartTime;
+    bool wasMarioNear;
 public:
     CParaGoomba(float x,float y);
     void GetBoundingBox(float& l,float& t,float& r,float& b) override;

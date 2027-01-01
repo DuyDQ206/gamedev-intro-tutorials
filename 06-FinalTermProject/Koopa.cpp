@@ -177,12 +177,9 @@ void CKoopa::Render() {
 void CKoopa::OnStomped() {
     if(!IsAlive()) return;
 
-    if(state==KOOPA_STATE_PARAKOOPA) {
+    if(state==KOOPA_STATE_PARAKOOPA||state==KOOPA_STATE_WALKING||state==KOOPA_STATE_SHELL_MOVING) {
         hasWings = false;
         vy = 0;
-        SetState(KOOPA_STATE_WALKING);
-    }
-    else if(state==KOOPA_STATE_WALKING||state==KOOPA_STATE_SHELL_MOVING) {
         SetState(KOOPA_STATE_SHELL_IDLE);
     }
 }

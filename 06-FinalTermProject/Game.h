@@ -17,7 +17,7 @@ using namespace std;
 #define MAX_FRAME_RATE 100
 #define KEYBOARD_BUFFER_SIZE 1024
 #define KEYBOARD_STATE_SIZE 256
-
+#define DEFAULT_MARIO_LIVES 4
 
 
 /*
@@ -57,6 +57,8 @@ class CGame
 	int current_scene = -1;
 	int next_scene = -1;
 	bool forceReload = false;
+
+	int lives = DEFAULT_MARIO_LIVES;
 
 	void _ParseSection_SETTINGS(string line);
 	void _ParseSection_SCENES(string line);
@@ -117,6 +119,9 @@ public:
 
 	void _ParseSection_TEXTURES(string line);
 
+	int GetLives() const {return lives;}
+	void AddLife(int amount=1) {lives+=amount;}
+	void ResetLives() {lives=DEFAULT_MARIO_LIVES;}
 
 	~CGame();
 };

@@ -514,7 +514,7 @@ void CMario::Render()
 	animations->Get(aniId)->Render(x, y);
 	if (isTailWhipping && tailHitBox != NULL) tailHitBox->Render();
 	//RenderBoundingBox();
-	DebugOutTitle(L"Coins: %d	|	Level: %d	|	P: %d%%		| Lives: %d"	, coin, level, (int)(pMeter*100),lives);
+	DebugOutTitle(L"Coins: %d	|	Level: %d	|	P: %d%%		| Lives: %d"	, coin, level, (int)(pMeter*100),GetLives());
 }
 
 void CMario::SetState(int state)
@@ -680,4 +680,12 @@ void CMario::ToggleUntouchable() {
 	isManualUntouchable = !isManualUntouchable;
 	untouchable = isManualUntouchable ? 1 : 0;
 	untouchable_start = GetTickCount64();
+}
+
+int CMario::GetLives() const {
+	return CGame::GetInstance()->GetLives();
+}
+
+void CMario::AddLife(int amount) {
+	CGame::GetInstance()->AddLife(amount);
 }

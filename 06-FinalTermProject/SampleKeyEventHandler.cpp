@@ -47,15 +47,16 @@ void CSampleKeyHandler::OnKeyDown(int KeyCode)
 	case DIK_A:
 		mario->SetState(MARIO_STATE_TAIL_WHIP);
 		break;
-	case DIK_R: // reset
-		CGame::GetInstance()->ReloadCurrentScene();
-		break;
 	case DIK_C:
 		((LPPLAYSCENE)CGame::GetInstance()->GetCurrentScene())->ShowStageSummary(true);
 		break;
 	case DIK_I:
 		// Kích hoạt trạng thái bất tử tạm thời (MARIO_UNTOUCHABLE_TIME = 2500ms)
 		mario->ToggleUntouchable();
+		break;
+	case DIK_R:
+		CGame::GetInstance()->ResetLives();
+		CGame::GetInstance()->ReloadCurrentScene();
 		break;
 	}
 }

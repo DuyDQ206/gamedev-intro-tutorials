@@ -31,6 +31,7 @@ protected:
 	
 	ULONGLONG stageStartTime = 0;
 	bool isSummaryShown = false;
+	bool isDeathHandled = false;
 
 	bool isInUnderground = false;
 	float undergroundMinX = 2048.0f;
@@ -59,6 +60,7 @@ public:
 	CPipe* FindWarpPipeForMario(int requiredWarpType);
 
 	void SetGoldBrickCoinMode(bool toCoin);
+	void HandleMarioDeath();
 };
 
 typedef CPlayScene* LPPLAYSCENE;

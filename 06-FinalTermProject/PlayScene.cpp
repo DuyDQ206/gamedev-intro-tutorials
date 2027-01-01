@@ -292,6 +292,7 @@ void CPlayScene::Load()
 
 	stageStartTime = GetTickCount64();
 	isSummaryShown = false;
+	isDeathHandled = false;
 	isInUnderground = false;
 		
 	ifstream f;
@@ -359,8 +360,10 @@ void CPlayScene::Update(DWORD dt)
 	player->SetPosition(cx,cy);
 
 	float marioY = cy;
-	if(!isInUnderground&&!isSummaryShown&&marioY>mapHeight+32.0f) {
-		ShowStageSummary(false);
+	bool fellOutSurface= (!isInUnderground&&marioY>mapHeight+32.0f);
+	bool diedInUnderground = (isInUnderground&&marioY>undergroundCamY+280.0f);
+	if(!isDeathHandled&&!isSummaryShown&&(fellOutSurface||diedInUnderground)) {
+		HandleMarioDeath();
 		return;
 	}
 
@@ -414,7 +417,18 @@ void CPlayScene::AddObject(LPGAMEOBJECT obj) {
 	// push into queue for not change vector objects size while Update loop
 	if(obj!=NULL) pendingObjects.push_back(obj);
 }
-
+void CPlayScene::HandleMarioDeath() {
+	if(isDeathHandled) return;
+	isDeathHandled = true;
+	CGame* game = CGame::GetInstance();
+	game->AddLife(-1);
+	if(game->GetLives()>0) {
+		game->ReloadCurrentScene();
+	}
+	else {
+		ShowStageSummary(false);
+	}
+}
 void CPlayScene::ShowStageSummary(bool isClear) {
 	if(isSummaryShown) return;
 	isSummaryShown = true;
@@ -443,7 +457,10 @@ void CPlayScene::ShowStageSummary(bool isClear) {
 		CGame::GetInstance()->GetHWND(), msg, title,
 		MB_YESNO | (isClear ? MB_ICONINFORMATION: MB_ICONWARNING) 
 	);
-	if(choice==IDYES) CGame::GetInstance()->ReloadCurrentScene();
+	if(choice==IDYES) {
+		CGame::GetInstance()->ResetLives();
+		CGame::GetInstance()->ReloadCurrentScene();
+	}
 	else PostQuitMessage(0);
  }
 

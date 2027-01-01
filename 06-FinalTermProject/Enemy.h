@@ -7,6 +7,7 @@
 
 // limited y for enemy to exist
 #define ENEMY_DESPAWN_Y 500.0f 
+#define ENEMY_RESPAWN_MARGIN 96.0f
 
 class CEdgeSensor;
 
@@ -15,10 +16,15 @@ protected:
     bool isActive;
     bool turnAtEdge;
     CEdgeSensor* sensor;
+    float spawnX,spawnY;
+    bool isRespawning;
+    bool needExitZone;
 
     bool UpdateActiveState();
     virtual void OnActivated() {}
     void UpdateEdgeSensor(DWORD dt,vector<LPGAMEOBJECT>* coObjects,float enemyWidth,float enemyHeight);
+    virtual bool CanDespawnOutOfView() const {return true;}
+    virtual void ResetForRespawn() {}
 
 public:
     CEnemy(float x,float y);
@@ -28,4 +34,5 @@ public:
     virtual void OnStomped() {}
     virtual void OnTailHit(float attackerX) {}
     virtual void OnShellHit(float shellX) {}
+    void Delete() override;
 };

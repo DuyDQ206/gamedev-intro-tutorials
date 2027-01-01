@@ -10,6 +10,7 @@ CParaGoomba::CParaGoomba(float x,float y) : CGoomba(x,y) {
     this->walkStartTime = 0;
     this->turnAtEdge = false;
     this->wasMarioNear = false;
+    this->wingLossTime = 0;
 }
 void CParaGoomba::GetBoundingBox(float& l,float& t,float& r,float& b) {
     if(!hasWings) {
@@ -62,6 +63,7 @@ void CParaGoomba::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
     CGoomba::Update(dt,coObjects);
 }
 void CParaGoomba::Render() {
+    if(!isActive) return;
     if(!hasWings) {
         CGoomba::Render();
         return;
@@ -87,10 +89,27 @@ void CParaGoomba::OnCollisionWith(LPCOLLISIONEVENT e) {
 }
 void CParaGoomba::OnStomped(){
     if(!IsAlive()) return;
-    hasWings = false;
+    if(hasWings) {
+        y += (PARAGOOMBA_BBOX_HEIGHT-GOOMBA_BBOX_HEIGHT)/2.0f;
+        vy = 0.0f;
+        hasWings = false;
+        wingLossTime = GetTickCount64();
+        return;
+    }
+    if(GetTickCount64()-wingLossTime<200) return;
     CGoomba::OnStomped();
 }
 void CParaGoomba::OnTailHit(float attackerX) {
     hasWings = false;
     CGoomba::OnTailHit(attackerX);
+}
+
+void CParaGoomba::ResetForRespawn() {
+    CGoomba::ResetForRespawn();
+    hasWings = true;
+    isOnPlatform = false;
+    hopCount = 0;
+    walkStartTime = 0;
+    wasMarioNear = false;
+    wingLossTime = 0;
 }

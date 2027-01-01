@@ -16,6 +16,7 @@ CKoopa::CKoopa(float x,float y,bool hasWings,bool isRed) : CEnemy(x,y) {
     SetState(hasWings ? KOOPA_STATE_PARAKOOPA : KOOPA_STATE_WALKING);
     this->vx=0;
     this->isRed=isRed;
+    this->initialHasWings = hasWings;
 }
 
 void CKoopa::OnActivated() {
@@ -159,6 +160,7 @@ void CKoopa::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
 }
 
 void CKoopa::Render() {
+    if(!isActive) return;
     int aniId = isRed ? ID_ANI_KOOPA_RED_WALK : ID_ANI_KOOPA_WALK;
     int aniShellIdle = isRed ? ID_ANI_KOOPA_RED_SHELL_IDLE : ID_ANI_KOOPA_SHELL_IDLE;
     int aniShellSpin = isRed ? ID_ANI_KOOPA_RED_SHELL_SPIN : ID_ANI_KOOPA_SHELL_SPIN;
@@ -178,7 +180,12 @@ void CKoopa::Render() {
 void CKoopa::OnStomped() {
     if(!IsAlive()) return;
 
-    if(state==KOOPA_STATE_PARAKOOPA||state==KOOPA_STATE_WALKING||state==KOOPA_STATE_SHELL_MOVING) {
+    if(state==KOOPA_STATE_PARAKOOPA) {
+        hasWings = false;
+        vy = 0;
+        SetState(KOOPA_STATE_WALKING);
+    }
+    else if(state==KOOPA_STATE_WALKING||state==KOOPA_STATE_SHELL_MOVING) {
         hasWings = false;
         vy = 0;
         SetState(KOOPA_STATE_SHELL_IDLE);
@@ -215,4 +222,16 @@ void CKoopa::KickDirection(int dir) {
     if(state!=KOOPA_STATE_SHELL_IDLE&&state!=KOOPA_STATE_SHELL_HELD) return;
     vx = (dir>=0) ? KOOPA_SHELL_SPEED : -KOOPA_SHELL_SPEED;
     SetState(KOOPA_STATE_SHELL_MOVING);
+}
+
+void CKoopa::ResetForRespawn() {
+    hasWings = initialHasWings;
+    isOnPlatform = false;
+    shellStartTime = 0;
+    turnAtEdge = isRed;
+    state = -1;
+    SetState(hasWings ? KOOPA_STATE_PARAKOOPA : KOOPA_STATE_WALKING);
+    x = spawnX;
+    y = spawnY;
+    vx = vy = 0;
 }

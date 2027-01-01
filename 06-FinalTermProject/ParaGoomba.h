@@ -18,6 +18,7 @@ protected:
     int hopCount;
     ULONGLONG walkStartTime;
     bool wasMarioNear;
+    ULONGLONG wingLossTime;
 public:
     CParaGoomba(float x,float y);
     void GetBoundingBox(float& l,float& t,float& r,float& b) override;
@@ -28,4 +29,5 @@ public:
     void OnCollisionWith(LPCOLLISIONEVENT e) override;
     void OnStomped() override;
     void OnTailHit(float attackerX) override;
+    void ResetForRespawn() override;
 };

@@ -9,7 +9,6 @@
 // #include "Koopas.h"
 #include "Pipe.h"
 
-
 class CPlayScene: public CScene
 {
 protected: 

@@ -4,7 +4,7 @@
 #define KOOPA_GRAVITY 0.0009f
 #define KOOPA_WALKING_SPEED 0.045f
 #define KOOPA_SHELL_SPEED 0.22f
-#define KOOPA_PARAKOOPA_JUMP_SPEED 0.4f
+#define KOOPA_PARAKOOPA_JUMP_SPEED 0.28f
 #define KOOPA_KNOCKED_SPEED_X 0.06f
 #define KOOPA_KNOCKED_SPEED_Y 0.25f
 #define KOOPA_PARAKOOPA_TRIGGER_DIST 200.0f
@@ -13,7 +13,7 @@
 #define KOOPA_BBOX_HEIGHT 26
 #define KOOPA_BBOX_HEIGHT_SHELL 16
 
-#define KOOPA_SHELL_TIMEOUT 5000
+#define KOOPA_SHELL_TIMEOUT 6000
 #define KOOPA_SHELL_WARN_TIME 3500
 
 #define KOOPA_STATE_WALKING 100
@@ -38,6 +38,7 @@ class CKoopa : public CEnemy {
 protected:
     float ay;
     bool hasWings;
+    bool initialHasWings;
     bool isOnPlatform;
     ULONGLONG shellStartTime;
     bool isRed;
@@ -52,11 +53,13 @@ public:
     CKoopa(float x,float y,bool hasWings=false,bool isRed=false);
     void GetBoundingBox(float& l,float& t,float& r,float& b) override;
     void SetState(int state) override;
-    bool IsAlive() const override {return state!=KOOPA_STATE_KNOCKED;}
+    bool IsAlive() const override {return isActive&&state!=KOOPA_STATE_KNOCKED;}
     void OnStomped() override;
     void OnTailHit(float attackerX) override;
     void OnShellHit(float shellX) override;
     void Kick(float kickerX);
     void Hold();
     void KickDirection(int dir);
+    void ResetForRespawn() override;
+    bool CanDespawnOutOfView() const override {return state!=KOOPA_STATE_SHELL_HELD;}
 };

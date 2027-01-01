@@ -72,6 +72,7 @@ void CGoomba::Update(DWORD dt, vector<LPGAMEOBJECT> *coObjects)
 
 void CGoomba::Render()
 {
+	if(!isActive) return;
 	int aniId = state==GOOMBA_STATE_DIE ? ID_ANI_GOOMBA_DIE : ID_ANI_GOOMBA_WALKING;
 	LPANIMATION ani = CAnimations::GetInstance()->Get(aniId);
 	if(ani!=NULL) ani->Render(x,y);
@@ -113,4 +114,13 @@ void CGoomba::OnTailHit(float attackerX) {
 
 void CGoomba::OnShellHit(float shellX) {
 	OnTailHit(shellX);
+}
+
+void CGoomba::ResetForRespawn() {
+	x = spawnX;
+	y = spawnY;
+	ax = 0;
+	die_start = -1;
+	SetState(GOOMBA_STATE_WALKING);
+	vx = 0;
 }

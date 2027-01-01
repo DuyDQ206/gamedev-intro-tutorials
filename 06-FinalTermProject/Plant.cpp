@@ -91,7 +91,7 @@ void CPlant::ShootFireBall() {
 }
 
 void CPlant::Render() {
-    if(state==PLANT_STATE_HIDDEN) return;
+    if(!isActive||state==PLANT_STATE_HIDDEN) return;
     int aniId = ID_ANI_PIRANHA_GREEN;
     bool flipX = false;
 
@@ -136,4 +136,14 @@ void CPlant::OnTailHit(float attackerX) {
 }
 void CPlant::OnShellHit(float shellX) {
     if(IsAlive()) Delete();
+}
+
+void CPlant::ResetForRespawn() {
+    x = spawnX;
+    y = maxY = spawnY;
+    minY = spawnY - (PLANT_BBOX_HEIGHT + 2);
+    vx = vy = 0.0f;
+    state = PLANT_STATE_HIDDEN;
+    stateStartTime = GetTickCount64();
+    hasFired = false;
 }

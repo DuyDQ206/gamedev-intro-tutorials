@@ -32,13 +32,14 @@ protected:
     ULONGLONG stateStartTime;
     bool hasFired;
     void ShootFireBall();
+    void ResetForRespawn() override;
 public:
     CPlant(float x,float y,int plantType=PLANT_TYPE_VENUS_RED);
     void Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects=NULL) override;
     void Render() override;
     void GetBoundingBox(float& l,float& t,float& r,float& b) override;
     int IsCollidable() override {return (isActive&&state!=PLANT_STATE_HIDDEN) ? 1:0;}
-    bool IsAlive() const override {return state!=PLANT_STATE_HIDDEN&&y<maxY-2.0f;}
+    bool IsAlive() const override {return isActive&&state!=PLANT_STATE_HIDDEN&&y<maxY-2.0f;}
     void OnTailHit(float attackerX) override;
     void OnShellHit(float shellX) override;
 };

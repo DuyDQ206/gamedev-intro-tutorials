@@ -43,8 +43,9 @@ protected:
 public: 	
 	CGoomba(float x, float y);
 	virtual void SetState(int state);
-	bool IsAlive() const override {return state==GOOMBA_STATE_WALKING;}
+	bool IsAlive() const override {return state==GOOMBA_STATE_WALKING&&isActive;}
 	void OnStomped() override;
 	void OnTailHit(float attackerX) override;
 	void OnShellHit(float shellX) override;
+	void ResetForRespawn() override;
 };

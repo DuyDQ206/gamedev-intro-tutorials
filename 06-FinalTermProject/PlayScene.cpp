@@ -323,6 +323,8 @@ void CPlayScene::Load()
 
 	f.close();
 
+	CGame::GetInstance()->SetCamPos(0.0f,groundCamY);
+
 	DebugOut(L"[INFO] Done loading scene  %s\n", sceneFilePath);
 }
 

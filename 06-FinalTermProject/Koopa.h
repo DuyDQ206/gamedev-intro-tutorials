@@ -32,7 +32,7 @@
 #define ID_ANI_KOOPA_RED_SHELL_IDLE 6012
 #define ID_ANI_KOOPA_RED_SHELL_SPIN 6013
 
-#define KOOPA_MAX_WALL_BOUNCES 4
+#define KOOPA_SHELL_DESPAWN_MARGIN 64.0f
 
 class CKoopa : public CEnemy {
 protected:
@@ -41,7 +41,6 @@ protected:
     bool isOnPlatform;
     ULONGLONG shellStartTime;
     bool isRed;
-    int wallBounceCount;
 
     void OnActivated() override;
     void Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects=NULL) override;

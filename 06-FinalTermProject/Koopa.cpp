@@ -16,7 +16,6 @@ CKoopa::CKoopa(float x,float y,bool hasWings,bool isRed) : CEnemy(x,y) {
     SetState(hasWings ? KOOPA_STATE_PARAKOOPA : KOOPA_STATE_WALKING);
     this->vx=0;
     this->isRed=isRed;
-    this->wallBounceCount=0;
 }
 
 void CKoopa::OnActivated() {
@@ -72,7 +71,6 @@ void CKoopa::SetState(int state) {
         case KOOPA_STATE_SHELL_MOVING:
             ay = KOOPA_GRAVITY;
             renderLayer = LAYER_ENEMY;
-            wallBounceCount = 0;
             break;
         case KOOPA_STATE_KNOCKED:
             vy = -KOOPA_KNOCKED_SPEED_Y;
@@ -121,9 +119,6 @@ void CKoopa::OnCollisionWith(LPCOLLISIONEVENT e) {
     }
     else if(e->nx!=0) {
         vx = -vx;
-        if(state==KOOPA_STATE_SHELL_MOVING) {
-            wallBounceCount++;
-        }
     }
 }
 
@@ -150,9 +145,15 @@ void CKoopa::Update(DWORD dt,vector<LPGAMEOBJECT>* coObjects) {
 
     vy += ay*dt;
     CCollision::GetInstance()->Process(this,dt,coObjects);
-    if(state==KOOPA_STATE_SHELL_MOVING&&wallBounceCount>=KOOPA_MAX_WALL_BOUNCES) {
-        wallBounceCount = 0;
-        Delete();
+    if(state==KOOPA_STATE_SHELL_MOVING) {
+        float camX,camY;
+        CGame* game = CGame::GetInstance();
+        game->GetCamPos(camX,camY);
+        float screenW = (float)game->GetBackBufferWidth();
+        if(x<camX-KOOPA_SHELL_DESPAWN_MARGIN||x>camX+screenW+KOOPA_SHELL_DESPAWN_MARGIN) {
+            Delete();
+            return;
+        } 
     }
     if(state==KOOPA_STATE_WALKING) UpdateEdgeSensor(dt,coObjects,KOOPA_BBOX_WIDTH,KOOPA_BBOX_HEIGHT);
 }

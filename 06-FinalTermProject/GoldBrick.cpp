@@ -28,6 +28,7 @@ void CGoldBrick::Hit(bool canBreak) {
 
 void CGoldBrick::Break() {
     if(state==GOLDBRICK_STATE_COIN||IsDeleted()) return;
+    if(contentType==GOLDBRICK_CONTENT_PSWITCH) { Hit(false); return; }
     CPlayScene* scene = dynamic_cast<CPlayScene*>(CGame::GetInstance()->GetCurrentScene());
     if(scene!=NULL) {
         // generate 4 piece of brick exploding, 2 fly higher(-0.28) and 2 fly lower(-0.18)

@@ -92,6 +92,9 @@ plant.txt
 5	2264	312	16	16	2	63001	63001	63001	0
 5	2264	376	16	16	2	63001	63001	63001	0
 
+# Hai khoi go (wooden box) lo lung giua man (x=1504..1535)
+5	1512	344	16	16	2	63001	63001	63001	0
+
 # Hai day may dung duoc tren cao (isOneWay=1)
 5	1416	200	16	16	4	63010	63010	63010	1
 5	1496	184	16	16	13	63010	63010	63010	1
@@ -121,17 +124,14 @@ plant.txt
 9	200	360	0
 9	232	312	0
 9	248	312	1
-# QBlock tren Green ColorBox 1b (chua Super Leaf / RaccoonTail)
-9	424	328	2
-# QBlock tren doan dat nho cao & giua man
-9	664	392	0
+# QBlock tren Green ColorBox 1b (chua Coin)
+9	424	328	0
+# QBlock tren doan dat nho cao & giua man (664,392 la Power-up -> Mushroom/RaccoonTail/1UP)
+9	664	392	2
 9	712	360	0
 9	1448	136	3
 9	1480	376	2
 
-# GoldBrick lo lung giua man
-10	1512	344
-10	1528	344
 # Kim tu thap GoldBrick (x=1952..2063)
 10	1960	408
 10	1976	408
@@ -254,9 +254,8 @@ plant.txt
 12	1420	300
 3	1465	400	0
 
-# Vung 5: kim tu thap GoldBrick & cum ColorBox 3 cuoi man (1 Green ParaKoopa + 1 Green Koopa)
-12	2104	365
-3	2210	400	0
+# Vung 5: kim tu thap GoldBrick & cum gach gan P-Switch (chi co 1 Red Koopa)
+3	2104	368	1
 
 # =====================================================================
 # 10. GOAL BOX CUOI MAN (type=15, x=2696, y=344)

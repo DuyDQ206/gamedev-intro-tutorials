@@ -13,6 +13,10 @@ CEnemy::CEnemy(float x,float y) : CGameObject(x,y) {
     this->needExitZone = false;
 }
 void CEnemy::Delete() {
+    if(!CanRespawn()) {
+        CGameObject::Delete();
+        return;
+    }
     isActive = false;
     isRespawning = true;
     needExitZone = true;
@@ -57,14 +61,16 @@ bool CEnemy::UpdateActiveState() {
         return false;
     }
     if(isActive) {
-        bool objOut = x < leaveMinX || x > leaveMaxX;
-        bool spawnOut = spawnX < leaveMinX||spawnX>leaveMaxX;
-        if(objOut&&spawnOut&&CanDespawnOutOfView()) {
-            isActive = false;
-            isRespawning = true;
-            needExitZone = false;
-            vx = vy = 0.0f;
-            return false;
+        if(CanRespawn()) {
+            bool objOut = x < leaveMinX || x > leaveMaxX;
+            bool spawnOut = spawnX < leaveMinX||spawnX>leaveMaxX;
+            if(objOut&&spawnOut&&CanDespawnOutOfView()) {
+                isActive = false;
+                isRespawning = true;
+                needExitZone = false;
+                vx = vy = 0.0f;
+                return false;
+            }
         }
         return true;
     }

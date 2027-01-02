@@ -35,4 +35,5 @@ public:
     virtual void OnTailHit(float attackerX) {}
     virtual void OnShellHit(float shellX) {}
     void Delete() override;
+    virtual bool CanRespawn() const {return false;}
 };

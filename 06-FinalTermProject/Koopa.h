@@ -62,4 +62,5 @@ public:
     void KickDirection(int dir);
     void ResetForRespawn() override;
     bool CanDespawnOutOfView() const override {return state!=KOOPA_STATE_SHELL_HELD;}
+    bool CanRespawn() const override {return true;}
 };
